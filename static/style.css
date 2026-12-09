@@ -1,1782 +1,281 @@
-/* Reset and Base Styles */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* Lakjit 曆日 — vintage tear-off Chinese calendar */
+:root {
+    --paper: #f6ecd2;
+    --paper-2: #efe0bd;
+    --desk: #d9c7a0;
+    --ink: #2b1d14;
+    --ink-soft: #6b5440;
+    --red: #b3261e;
+    --red-deep: #7a1f1a;
+    --gold: #b8892e;
+    --gold-soft: #d8b867;
+    --shadow: rgba(60, 35, 15, .35);
+    --serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', 'MingLiU', 'Noto Serif CJK TC', serif;
 }
+
+body.night-mode {
+    --paper: #2a2119;
+    --paper-2: #231b14;
+    --desk: #15100c;
+    --ink: #f0e2c4;
+    --ink-soft: #bfa982;
+    --red: #e0574d;
+    --red-deep: #5c1814;
+    --gold: #d9ac52;
+    --gold-soft: #8a6a2c;
+    --shadow: rgba(0, 0, 0, .6);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
 
 body {
-    font-family: 'Noto Sans TC', sans-serif;
-    background-image: url('/static/background-1.jpg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    color: #000000;
-    overflow: hidden;
-
-    /* Smooth transitions for theme switching */
-    transition: background-image 0.5s ease, color 0.5s ease, filter 0.5s ease;
-}
-
-/* Page Load Animation */
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Main Container - 100vh with flexbox centering */
-.container {
-    min-height: 100vh;
-    max-height: 100vh;
+    font-family: var(--serif);
+    color: var(--ink);
+    background:
+        radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, .25), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(120, 85, 40, .045) 0 2px, transparent 2px 6px),
+        var(--desk);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 24px;
-    text-align: center;
+    height: 100dvh;
     overflow: hidden;
-    position: relative;
-
-    /* Smooth enter animation */
-    animation: fadeInUp 0.8s ease-out;
-}
-
-/* Content Wrapper - for vertical centering */
-.content-wrapper {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-}
-
-/* Site Title */
-.site-title {
-    font-size: 1rem;
-    font-weight: 300;
-    margin-bottom: 1.5rem;
-    letter-spacing: 0.1em;
-}
-
-/* Countdown Timer */
-.countdown-timer {
-    font-size: 19px;
-    font-weight: 400;
-    margin-top: 1rem;
-    margin-bottom: 0.75rem;
-    opacity: 0.9;
-    letter-spacing: 0.05em;
-}
-
-.countdown-timer .countdown-numbers {
-    font-weight: 700;
-    font-size: 21px;
-}
-
-/* Date Header */
-.date-header {
-    font-size: 1.5rem;
-    font-weight: 400;
-    margin-bottom: 0.5rem;
-}
-
-/* Big Date - Auto-scaling */
-.big-date {
-    font-size: 12rem;
-    font-weight: 900;
-    line-height: 1;
-    margin-bottom: 0.25rem;
-    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-}
-
-/* Weekday */
-.weekday {
-    font-size: 1.5rem;
-    font-weight: 400;
-    margin-bottom: 1rem;
-}
-
-/* Daily Quote */
-.daily-quote {
-    font-size: 3.2rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-    transition: font-size 0.5s ease, letter-spacing 0.5s ease;
-}
-
-/* Divider */
-.divider {
-    width: 100%;
-    max-width: 600px;
-    height: 3px;
-    background-color: #000000;
-    margin: 1.5rem 0;
-}
-
-/* Activities Section (Inline Yi & Ji) */
-.activities {
-    font-size: 1rem;
-    font-weight: 400;
-    margin-bottom: 1.5rem;
-    text-align: center;
-    line-height: 1.6;
-}
-
-/* Footer */
-.footer {
-    font-size: 0.875rem;
-    font-weight: 300;
-    margin-top: auto;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-    .big-date {
-        font-size: 8rem;
-    }
-
-    .daily-quote {
-        font-size: 2rem;
-        max-width: 90%;
-    }
-
-    /* Smaller font for English on mobile */
-    .daily-quote[style*="font-size: 2rem"] {
-        font-size: 1.4rem !important;
-        line-height: 1.5 !important;
-    }
-
-    .date-header {
-        font-size: 1.25rem;
-    }
-
-    .activities {
-        gap: 1.5rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .big-date {
-        font-size: 6rem;
-    }
-
-    .daily-quote {
-        font-size: 1.25rem;
-    }
-
-    .date-header {
-        font-size: 1.125rem;
-    }
-
-    .weekday {
-        font-size: 1.25rem;
-    }
-
-    .activity-title,
-    .activity-list {
-        font-size: 0.85rem;
-    }
-
-    .activities {
-        gap: 1rem;
-    }
-}
-
-@media (max-width: 375px) {
-    .big-date {
-        font-size: 5rem;
-    }
-
-    .daily-quote {
-        font-size: 1.125rem;
-        letter-spacing: 0.15em;
-    }
-}
-
-/* Day Progress Bar */
-.progress-bar-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 8px;
-    background-color: rgba(139, 0, 0, 0.3);
-    overflow: hidden;
-    z-index: 1000;
-}
-
-.progress-bar-fill {
-    height: 100%;
-    background-color: #252525;
-    box-shadow: 0 0 8px rgba(37, 37, 37, 0.8),
-        0 0 12px rgba(37, 37, 37, 0.6);
-    transition: width 0.3s ease-out;
-    animation: progressFillIn 1.2s ease-out, breathe 3s ease-in-out infinite;
-}
-
-@keyframes progressFillIn {
-    from {
-        width: 0 !important;
-    }
-
-    to {
-        width: var(--progress-width);
-    }
-}
-
-@keyframes breathe {
-
-    0%,
-    100% {
-        opacity: 1;
-        box-shadow: 0 0 8px rgba(37, 37, 37, 0.8),
-            0 0 12px rgba(37, 37, 37, 0.6);
-    }
-
-    50% {
-        opacity: 0.85;
-        box-shadow: 0 0 12px rgba(37, 37, 37, 1),
-            0 0 16px rgba(37, 37, 37, 0.8);
-    }
-}
-
-/* ============================================
-   THEME & LANGUAGE TOGGLE CONTROLS
-   ============================================ */
-
-/* Toggle Controls Container - Top Right */
-.toggle-controls {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    display: flex;
-    gap: 10px;
-    z-index: 1000;
-}
-
-/* Toggle Button Base Style */
-.toggle-button {
-    background-color: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 20px;
-    padding: 8px 16px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    font-family: 'Noto Sans TC', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    color: #000000;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    transition: all 0.3s ease;
-    min-width: 48px;
-    min-height: 36px;
-}
-
-.toggle-button:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
-
-.toggle-button:active {
-    transform: scale(0.95);
-}
-
-/* Language Toggle Specific */
-.language-toggle .toggle-text {
-    font-weight: 600;
-    letter-spacing: 0.5px;
-}
-
-/* Theme Toggle Specific */
-.theme-toggle {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    padding: 0;
-}
-
-.theme-icon {
-    font-size: 20px;
-    transition: all 0.3s ease;
-}
-
-/* Night Mode Toggle Styles */
-body.night-mode .toggle-button {
-    background-color: rgba(40, 40, 40, 0.9);
-    border-color: rgba(224, 224, 224, 0.2);
-    color: #E0E0E0;
-}
-
-/* Active Language Indicator */
-.language-toggle[data-lang="cn"] .toggle-text::before {
-    content: "→ ";
-    color: #8B4513;
-}
-
-.language-toggle[data-lang="en"] .toggle-text::after {
-    content: " ←";
-    color: #8B4513;
-}
-
-/* Mobile Responsive */
-@media (max-width: 768px) {
-    .toggle-controls {
-        top: 15px;
-        right: 15px;
-        gap: 8px;
-    }
-
-    .toggle-button {
-        padding: 6px 12px;
-        font-size: 12px;
-        min-width: 44px;
-        min-height: 32px;
-    }
-
-    .theme-toggle {
-        width: 44px;
-        height: 44px;
-    }
-
-    .theme-icon {
-        font-size: 18px;
-    }
-}
-
-/* ============================================
-   NIGHT MODE STYLES (8 PM - 7 AM)
-   ============================================ */
-
-/* Night Mode: Dark Background & Soft Off-White Text */
-body.night-mode {
-    background-image: url('/static/background-night.jpg');
-    color: #E0E0E0;
-    filter: brightness(0.6);
-    /* 60% brightness to reduce screen glare */
-}
-
-/* Night Mode: Progress Bar - Soft Off-White */
-body.night-mode .progress-bar-fill {
-    background-color: #E0E0E0;
-    opacity: 0.5;
-    /* Reduced opacity to prevent glare */
-    box-shadow: 0 0 8px rgba(224, 224, 224, 0.6),
-        0 0 12px rgba(224, 224, 224, 0.4);
-    animation: none;
-    /* Disable breathe animation to maintain 50% opacity */
-}
-
-/* Night Mode: Progress Bar Container */
-body.night-mode .progress-bar-container {
-    background-color: rgba(224, 224, 224, 0.2);
-}
-
-/* Night Mode: Coin Image - Reduced Opacity */
-body.night-mode .daily-quote img {
-    opacity: 0.5;
-}
-
-/* Night Mode: Ensure all text elements are soft off-white */
-body.night-mode .site-title,
-body.night-mode .date-header,
-body.night-mode .big-date,
-body.night-mode .weekday,
-body.night-mode .daily-quote,
-body.night-mode .lunar-info,
-body.night-mode .activities,
-body.night-mode .footer,
-body.night-mode .countdown-timer {
-    color: #E0E0E0;
-}
-
-/* Night Mode: Divider */
-body.night-mode .divider {
-    background-color: rgba(224, 224, 224, 0.3);
-}
-
-/* Smooth transitions for all night mode elements */
-.progress-bar-fill,
-.progress-bar-container,
-.daily-quote img,
-.site-title,
-.date-header,
-.big-date,
-.weekday,
-.daily-quote,
-.lunar-info,
-.activities,
-.footer,
-.countdown-timer,
-.divider {
-    transition: color 1s ease, background-color 1s ease, opacity 1s ease, box-shadow 1s ease;
-}
-
-/* ============================================
-   LUNAR NOTIFICATION BANNER
-   ============================================ */
-
-/* Notification Banner - Floating below progress bar */
-.lunar-notification {
-    position: fixed;
-    top: 18px;
-    /* 8px progress bar + 10px spacing */
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: rgba(255, 255, 255, 0.95);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 20px;
-    padding: 8px 16px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    z-index: 999;
-    font-size: 0.9rem;
-    max-width: 90%;
-    white-space: nowrap;
-
-    /* Fade-in animation */
-    animation: fadeIn 0.5s ease;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateX(-50%) translateY(-10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(-50%) translateY(0);
-    }
-}
-
-/* Incense Icon */
-.incense-icon {
-    height: 18px;
-    width: auto;
-    flex-shrink: 0;
-}
-
-/* Notification Text */
-.notification-text {
-    font-family: 'Noto Sans TC', sans-serif;
-    font-weight: 400;
-    color: #000000;
-    letter-spacing: 0.02em;
-}
-
-/* Close Button */
-.notification-close {
-    background: none;
-    border: none;
-    font-size: 1.5rem;
-    line-height: 1;
-    cursor: pointer;
-    color: #666;
-    padding: 0;
-    margin-left: 5px;
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: color 0.2s ease;
-}
-
-.notification-close:hover {
-    color: #000;
-}
-
-/* Night Mode Notification Banner */
-body.night-mode .lunar-notification {
-    background-color: rgba(40, 40, 40, 0.95);
-    border-color: rgba(224, 224, 224, 0.2);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-body.night-mode .notification-text {
-    color: #E0E0E0;
-}
-
-body.night-mode .notification-close {
-    color: #999;
-}
-
-body.night-mode .notification-close:hover {
-    color: #E0E0E0;
-}
-
-/* Responsive Design for Mobile */
-@media (max-width: 768px) {
-    .lunar-notification {
-        font-size: 0.85rem;
-        padding: 6px 12px;
-        gap: 8px;
-    }
-
-    .incense-icon {
-        height: 16px;
-    }
-
-    .notification-close {
-        font-size: 1.3rem;
-        width: 18px;
-        height: 18px;
-    }
-}
-
-/* ============================================
-   CHERRY BLOSSOM ANIMATION
-   ============================================ */
-
-/* Sakura Container - Behind content, above background */
-.sakura-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100vh;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 1;
-    /* Behind content (z-index 10) but above background */
-}
-
-/* Petal Base Style - Minimalist shape */
-.petal {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    background-color: #FFD1DC;
-    /* Soft pink for day mode */
-    border-radius: 50% 0 50% 0;
-    opacity: 0.7;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-}
-
-/* Night Mode Petal Color */
-body.night-mode .petal {
-    background-color: rgba(224, 17, 95, 0.6);
-    /* Rose with transparency */
-}
-
-/* Falling Animation with Sway and Rotation */
-@keyframes fall {
-    0% {
-        transform: translateY(-10vh) translateX(0) rotate(0deg);
-    }
-
-    25% {
-        transform: translateY(25vh) translateX(20px) rotate(90deg);
-    }
-
-    50% {
-        transform: translateY(50vh) translateX(-10px) rotate(180deg);
-    }
-
-    75% {
-        transform: translateY(75vh) translateX(15px) rotate(270deg);
-    }
-
-    100% {
-        transform: translateY(110vh) translateX(0) rotate(360deg);
-    }
-}
-
-/* Individual Petal Animations - Varied timing and positions */
-.petal-1 {
-    left: 5%;
-    animation: fall 12s linear infinite;
-    animation-delay: 0s;
-}
-
-.petal-2 {
-    left: 15%;
-    animation: fall 14s linear infinite;
-    animation-delay: 2s;
-}
-
-.petal-3 {
-    left: 25%;
-    animation: fall 11s linear infinite;
-    animation-delay: 4s;
-}
-
-.petal-4 {
-    left: 35%;
-    animation: fall 13s linear infinite;
-    animation-delay: 1s;
-}
-
-.petal-5 {
-    left: 45%;
-    animation: fall 15s linear infinite;
-    animation-delay: 3s;
-}
-
-.petal-6 {
-    left: 55%;
-    animation: fall 12s linear infinite;
-    animation-delay: 5s;
-}
-
-.petal-7 {
-    left: 65%;
-    animation: fall 14s linear infinite;
-    animation-delay: 2.5s;
-}
-
-.petal-8 {
-    left: 75%;
-    animation: fall 11s linear infinite;
-    animation-delay: 4.5s;
-}
-
-.petal-9 {
-    left: 85%;
-    animation: fall 13s linear infinite;
-    animation-delay: 1.5s;
-}
-
-.petal-10 {
-    left: 10%;
-    animation: fall 15s linear infinite;
-    animation-delay: 3.5s;
-}
-
-.petal-11 {
-    left: 20%;
-    animation: fall 12s linear infinite;
-    animation-delay: 0.5s;
-}
-
-.petal-12 {
-    left: 30%;
-    animation: fall 14s linear infinite;
-    animation-delay: 2.8s;
-}
-
-.petal-13 {
-    left: 40%;
-    animation: fall 11s linear infinite;
-    animation-delay: 4.2s;
-}
-
-.petal-14 {
-    left: 50%;
-    animation: fall 13s linear infinite;
-    animation-delay: 1.8s;
-}
-
-.petal-15 {
-    left: 60%;
-    animation: fall 15s linear infinite;
-    animation-delay: 3.2s;
-}
-
-.petal-16 {
-    left: 70%;
-    animation: fall 12s linear infinite;
-    animation-delay: 5.5s;
-}
-
-.petal-17 {
-    left: 80%;
-    animation: fall 14s linear infinite;
-    animation-delay: 2.2s;
-}
-
-.petal-18 {
-    left: 90%;
-    animation: fall 11s linear infinite;
-    animation-delay: 4.8s;
-}
-
-/* Performance Optimization */
-.petal {
-    will-change: transform;
-    backface-visibility: hidden;
-}
-
-/* ============================================
-   SHARE AS IMAGE BUTTON
-   ============================================ */
-
-/* Share Button - Bottom Right Corner */
-.share-button {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background-color: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    transition: all 0.3s ease;
-}
-
-.share-button svg {
-    color: #000000;
-    transition: color 0.3s ease;
-}
-
-.share-button:hover {
-    transform: scale(1.1);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
-
-.share-button:active {
-    transform: scale(0.95);
-}
-
-/* Night Mode Share Button */
-body.night-mode .share-button {
-    background-color: rgba(40, 40, 40, 0.9);
-    border-color: rgba(224, 224, 224, 0.2);
-}
-
-body.night-mode .share-button svg {
-    color: #E0E0E0;
-}
-
-/* Mobile Responsive */
-@media (max-width: 768px) {
-    .share-button {
-        width: 45px;
-        height: 45px;
-        bottom: 15px;
-        right: 15px;
-    }
-
-    .share-button svg {
-        width: 20px;
-        height: 20px;
-    }
-}
-
-/* ============================================
-   TEST NOTIFICATION BUTTON (Development Only)
-   ============================================ */
-
-/* Test Notification Button - Bottom Right, above Share Button */
-.test-notification-button {
-    position: fixed;
-    bottom: 80px;
-    right: 20px;
-    padding: 8px 16px;
-    background-color: rgba(255, 200, 100, 0.95);
-    border: 1px solid rgba(200, 150, 0, 0.3);
-    border-radius: 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    z-index: 1000;
-    transition: all 0.3s ease;
-    font-size: 13px;
-    font-family: 'Noto Sans TC', sans-serif;
-    color: #000000;
-    font-weight: 500;
-}
-
-.test-notification-button:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    background-color: rgba(255, 210, 120, 0.95);
-}
-
-.test-notification-button:active {
-    transform: scale(0.95);
-}
-
-/* Night Mode Test Button */
-body.night-mode .test-notification-button {
-    background-color: rgba(255, 180, 80, 0.9);
-    border-color: rgba(200, 140, 0, 0.3);
-    color: #000000;
-}
-
-/* Mobile Responsive */
-@media (max-width: 768px) {
-    .test-notification-button {
-        bottom: 70px;
-        right: 15px;
-        padding: 6px 12px;
-        font-size: 12px;
-    }
-}
-
-/* ============================================
-   NOTIFICATION BANNER
-   ============================================ */
-
-/* Notification Banner - Top Center with Slide Down Animation */
-.notification-banner {
-    position: fixed;
-    top: -100px;
-    /* Start above viewport */
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: rgba(255, 255, 255, 0.95);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 20px;
-    padding: 12px 20px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    z-index: 9999;
-    /* Above everything */
-    font-size: 0.95rem;
-    max-width: 90%;
-    white-space: nowrap;
-
-    /* Smooth transition for show/hide */
-    transition: top 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
-
-/* Show state - slides down to visible position */
-.notification-banner.show {
-    top: 20px;
-    /* Visible position below top edge */
-}
-
-/* Notification Icon */
-.notification-icon {
-    font-size: 1.2rem;
-    flex-shrink: 0;
-}
-
-/* Notification Text */
-.notification-banner .notification-text {
-    font-family: 'Noto Sans TC', sans-serif;
-    font-weight: 400;
-    color: #000000;
-    letter-spacing: 0.02em;
-}
-
-/* Night Mode Notification Banner */
-body.night-mode .notification-banner {
-    background-color: rgba(40, 40, 40, 0.95);
-    border-color: rgba(224, 224, 224, 0.2);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-}
-
-body.night-mode .notification-banner .notification-text {
-    color: #E0E0E0;
-}
-
-/* Responsive Design for Mobile */
-@media (max-width: 768px) {
-    .notification-banner {
-        font-size: 0.85rem;
-        padding: 10px 16px;
-        gap: 10px;
-    }
-
-    .notification-icon {
-        font-size: 1rem;
-    }
-}
-
-/* Test Banner Button Styles */
-.test-banner-button {
-    position: fixed;
-    bottom: 80px;
-    left: 20px;
-    /* Position on left side */
-    padding: 10px 18px;
-    background-color: rgba(100, 200, 255, 0.95);
-    border: 1px solid rgba(0, 150, 255, 0.3);
-    border-radius: 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    z-index: 1000;
-    transition: all 0.3s ease;
-    font-size: 14px;
-    font-family: 'Noto Sans TC', sans-serif;
-    color: #000000;
-    font-weight: 500;
-}
-
-.test-banner-button:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    background-color: rgba(120, 210, 255, 0.95);
-}
-
-.test-banner-button:active {
-    transform: scale(0.95);
-}
-
-/* Night Mode Test Banner Button */
-body.night-mode .test-banner-button {
-    background-color: rgba(80, 180, 255, 0.9);
-    border-color: rgba(0, 140, 240, 0.3);
-    color: #000000;
-}
-
-/* Mobile Responsive */
-@media (max-width: 768px) {
-    .test-banner-button {
-        bottom: 70px;
-        left: 15px;
-        padding: 8px 14px;
-        font-size: 12px;
-    }
-}
-
-/* Hidden Share Container (for image generation) */
-.share-container {
-    position: fixed;
-    top: -10000px;
-    left: -10000px;
-    width: 1080px;
-    height: 1350px;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 60px 40px;
-    box-sizing: border-box;
-    font-family: 'Noto Sans TC', sans-serif;
-}
-
-/* Share Container Content Styling */
-.share-container .share-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 30px;
-    text-align: center;
-}
-
-.share-container .date-header {
-    font-size: 2.5rem;
-    font-weight: 400;
-}
-
-.share-container .big-date {
-    font-size: 18rem;
-    font-weight: 900;
-    line-height: 1;
-    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-}
-
-.share-container .weekday {
-    font-size: 2.5rem;
-    font-weight: 400;
-}
-
-.share-container .divider {
-    width: 80%;
-    max-width: 600px;
-    height: 3px;
-    background-color: currentColor;
-    margin: 20px 0;
-}
-
-.share-container .activities {
-    font-size: 1.8rem;
-    font-weight: 400;
-    line-height: 1.6;
-}
-
-.share-container .daily-quote {
-    font-size: 5rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-}
-
-/* ============================================
-   YI & JI ICONS
-   ============================================ */
-
-/* Yi and Ji Icon Images */
-.yi-ji-icon {
-    height: 28px;
-    width: 28px;
-    vertical-align: middle;
-    margin: 0 6px;
-    display: inline-block;
-}
-
-/* Responsive sizing for mobile - keep same size */
-@media (max-width: 768px) {
-    .yi-ji-icon {
-        height: 28px;
-        width: 28px;
-    }
-}
-
-/* ============================================
-   PWA INSTALL BUTTON
-   ============================================ */
-
-/* Install Button - Bottom Left Corner */
-.install-button {
-    position: fixed;
-    bottom: 20px;
-    left: 20px;
-    padding: 10px 16px;
-    background-color: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    cursor: pointer;
-    display: none;
-    /* Hidden on desktop */
-    align-items: center;
-    gap: 8px;
-    z-index: 1000;
-    transition: all 0.3s ease;
-    font-size: 14px;
-    font-family: 'Noto Sans TC', sans-serif;
-    color: #000000;
-}
-
-.install-button:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
-
-.install-button:active {
-    transform: scale(0.95);
-}
-
-.install-button.show {
-    display: flex;
-}
-
-/* Night Mode Install Button */
-body.night-mode .install-button {
-    background-color: rgba(40, 40, 40, 0.9);
-    border-color: rgba(224, 224, 224, 0.2);
-    color: #E0E0E0;
-}
-
-/* iOS Install Tooltip */
-.ios-install-tooltip {
-    position: fixed;
-    bottom: 70px;
-    left: 20px;
-    max-width: 280px;
-    padding: 12px 16px;
-    background-color: rgba(0, 0, 0, 0.9);
-    color: #FFFFFF;
-    border-radius: 8px;
-    font-size: 13px;
-    line-height: 1.4;
-    display: none;
-    z-index: 1001;
-    animation: fadeIn 0.3s ease;
-}
-
-.ios-install-tooltip.show {
-    display: block;
-}
-
-.ios-install-tooltip::after {
-    content: '';
-    position: absolute;
-    bottom: -8px;
-    left: 30px;
-    width: 0;
-    height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-top: 8px solid rgba(0, 0, 0, 0.9);
-}
-
-/* Mobile Responsive */
-@media (max-width: 768px) {
-    .install-button {
-        display: flex;
-        /* Show on mobile devices */
-        bottom: 15px;
-        left: 15px;
-        padding: 8px 14px;
-        font-size: 13px;
-    }
-
-    .ios-install-tooltip {
-        bottom: 60px;
-        left: 15px;
-        max-width: 250px;
-        font-size: 12px;
-    }
-}
-
-/* ============================================
-   LUCKY NUMBER FEATURE
-   ============================================ */
-
-/* Daily Quote Container with Lucky Icon */
-.daily-quote-container {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    cursor: pointer;
-    user-select: none;
-}
-
-/* Lucky Icon (Sparkle) */
-.lucky-icon {
-    display: inline-block;
-    margin-left: 4px;
-    font-size: 1.2em;
-    opacity: 0.8;
-    transition: all 0.3s ease;
-    animation: sparkle 2s infinite;
-    vertical-align: middle;
-}
-
-.daily-quote-container:hover .lucky-icon {
-    opacity: 1;
-    transform: scale(1.2);
-}
-
-@keyframes sparkle {
-
-    0%,
-    100% {
-        opacity: 0.7;
-    }
-
-    50% {
-        opacity: 1;
-    }
-}
-
-/* Lucky Tooltip */
-.lucky-tooltip {
-    position: absolute;
-    bottom: -35px;
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: rgba(0, 0, 0, 0.8);
-    color: #FFFFFF;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-    z-index: 100;
-}
-
-.daily-quote-container:hover .lucky-tooltip {
-    opacity: 1;
-}
-
-/* Mobile - Show tooltip on page load */
-@media (max-width: 768px) {
-    .lucky-tooltip {
-        opacity: 0.8;
-    }
-}
-
-/* Lucky Number Modal */
-.lucky-number-modal {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0.8);
-    background: #F5F5DC;
-    padding: 30px 40px;
-    border-radius: 20px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-    z-index: 2000;
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-    max-width: 90%;
-    text-align: center;
-}
-
-.lucky-number-modal.show {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-    pointer-events: auto;
-}
-
-.lucky-number-modal h3 {
-    margin: 0 0 20px 0;
-    font-size: 20px;
-    color: #000000;
-    font-weight: 700;
-}
-
-.lucky-numbers {
-    display: flex;
-    gap: 20px;
-    justify-content: center;
-    margin-bottom: 20px;
-}
-
-.lucky-number {
-    background-color: rgba(255, 255, 255, 0.9);
-    padding: 15px 25px;
-    border-radius: 12px;
-    font-size: 32px;
-    font-weight: 900;
-    color: #8B4513;
-    letter-spacing: 3px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    animation: numberPop 0.5s ease;
-}
-
-@keyframes numberPop {
-    0% {
-        transform: scale(0);
-    }
-
-    50% {
-        transform: scale(1.1);
-    }
-
-    100% {
-        transform: scale(1);
-    }
-}
-
-.lucky-close-btn {
-    background-color: #000000;
-    color: #FFFFFF;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-family: 'Noto Sans TC', sans-serif;
-}
-
-.lucky-close-btn:hover {
-    background-color: #333333;
-    transform: scale(1.05);
-}
-
-/* Night Mode Lucky Number */
-body.night-mode .lucky-number-modal {
-    background: #2C2C2C;
-}
-
-body.night-mode .lucky-number-modal h3 {
-    color: #E0E0E0;
-}
-
-/* Mobile Responsive */
-@media (max-width: 768px) {
-    .lucky-number-modal {
-        padding: 25px 30px;
-    }
-
-    .lucky-number-modal h3 {
-        font-size: 18px;
-    }
-
-    .lucky-numbers {
-        flex-direction: column;
-        gap: 15px;
-    }
-
-    .lucky-number {
-        font-size: 28px;
-        padding: 12px 20px;
-    }
-}
-
-/* ============================================
-   ENHANCED LUCKY NUMBER FEATURE
-   ============================================ */
-
-/* Daily Quote Container with Shimmer Effect */
-.daily-quote-container {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    user-select: none;
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 215, 0, 0.15) 50%, transparent 100%);
-    background-size: 200% 100%;
-    animation: shimmer 5s ease-in-out infinite;
+    transition: background-color .4s, color .4s;
+}
+
+button { font-family: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- Toolbar ---------- */
+.toolbar {
+    display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+    padding: max(10px, env(safe-area-inset-top)) 12px 6px;
+}
+.tool-btn {
+    min-height: 44px; min-width: 64px; padding: 0 14px;
+    font-size: 1rem; font-weight: 700; letter-spacing: .08em;
+    background: var(--paper); border: 1.5px solid var(--gold); border-radius: 6px;
+    box-shadow: 0 2px 0 var(--shadow);
+}
+.tool-btn:active { transform: translateY(1px); box-shadow: none; }
+.tool-btn[aria-pressed="true"] { background: var(--red); color: #fff7e6; border-color: var(--red-deep); }
+
+/* ---------- Reminder ---------- */
+.reminder {
+    display: flex; align-items: center; gap: 10px;
+    width: min(94vw, 460px); margin: 4px auto 0; padding: 8px 8px 8px 14px;
+    background: var(--paper); border: 1.5px solid var(--gold); border-left: 6px solid var(--red);
+    border-radius: 6px; font-size: 1.05rem; font-weight: 700;
+    box-shadow: 0 2px 6px var(--shadow);
+}
+.reminder.today { background: var(--red); color: #fff7e6; border-color: var(--red-deep); }
+.reminder-text { flex: 1; }
+.reminder-close {
+    width: 40px; height: 40px; border: 0; background: transparent; font-size: 1.6rem; line-height: 1; color: inherit;
+}
+
+/* ---------- Stage & pages ---------- */
+.stage {
+    flex: 1; min-height: 0;
+    display: grid; place-items: center;
     padding: 8px 12px;
-    border-radius: 12px;
+    perspective: 1400px;
 }
-
-@keyframes shimmer {
-
-    0%,
-    100% {
-        background-position: -200% 0;
-    }
-
-    50% {
-        background-position: 200% 0;
-    }
-}
-
-/* Red Seal Icon (福) */
-.lucky-seal {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    margin-left: 8px;
-    background-color: #DC143C;
-    color: #FFFFFF;
-    font-size: 14px;
-    font-weight: 700;
-    border-radius: 2px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    transition: all 0.3s ease;
-}
-
-.daily-quote-container:hover .lucky-seal {
-    transform: scale(1.1);
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
-}
-
-/* Click Hint Caption */
-.lucky-hint {
-    font-size: 10px;
-    color: #999999;
-    text-align: center;
-    margin-top: 5px;
-    opacity: 1;
-    transition: opacity 0.5s ease;
-    display: block;
-}
-
-.lucky-hint.hidden {
-    opacity: 0;
-    pointer-events: none;
-}
-
-/* Slot Machine Animation for Numbers */
-.lucky-number {
-    background-color: rgba(255, 255, 255, 0.9);
-    padding: 15px 25px;
-    border-radius: 12px;
-    font-size: 32px;
-    font-weight: 900;
-    color: #8B4513;
-    letter-spacing: 3px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    overflow: hidden;
+.page {
+    grid-area: 1 / 1;
     position: relative;
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.lucky-number.animating {
-    animation: slotMachine 1s ease-out;
-}
-
-@keyframes slotMachine {
-    0% {
-        transform: translateY(0);
-    }
-
-    10% {
-        transform: translateY(-20px);
-    }
-
-    20% {
-        transform: translateY(20px);
-    }
-
-    30% {
-        transform: translateY(-15px);
-    }
-
-    40% {
-        transform: translateY(15px);
-    }
-
-    50% {
-        transform: translateY(-10px);
-    }
-
-    60% {
-        transform: translateY(10px);
-    }
-
-    70% {
-        transform: translateY(-5px);
-    }
-
-    80% {
-        transform: translateY(5px);
-    }
-
-    90% {
-        transform: translateY(-2px);
-    }
-
-    100% {
-        transform: translateY(0);
-    }
-}
-
-/* Mobile - Red Seal on New Line */
-@media (max-width: 768px) {
-    .daily-quote-container {
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    .lucky-seal {
-        width: 28px;
-        height: 28px;
-        font-size: 16px;
-        margin-left: 0;
-        margin-top: 4px;
-        flex-basis: 100%;
-        display: flex;
-        justify-content: center;
-    }
-
-    .lucky-hint {
-        margin-top: 8px;
-    }
-}
-
-/* ============================================
-   FESTIVE POPUP (CNY 2026)
-   ============================================ */
-
-.festive-popup-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
+    width: min(94vw, 460px);
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.7);
-    z-index: 2000;
-    /* Higher than everything else */
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.5s ease, visibility 0.5s ease;
-}
-
-.festive-popup-overlay.show {
-    opacity: 1;
-    visibility: visible;
-}
-
-.festive-popup-content {
-    background-color: #D32F2F;
-    /* Red background */
-    color: #FFFFFF;
-    /* White text */
-    padding: 2rem;
-    border-radius: 20px;
-    text-align: center;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-    max-width: 90%;
-    width: 400px;
-    position: relative;
-    border: 2px solid #FFD700;
-    /* Gold border for festivity */
-    transform: scale(0.8);
-    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.festive-popup-overlay.show .festive-popup-content {
-    transform: scale(1);
-}
-
-.festive-popup-title {
-    font-size: 2.5rem;
-    font-weight: 700;
-    margin-bottom: 1rem;
-    letter-spacing: 0.1em;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-.festive-popup-message {
-    font-size: 1.5rem;
-    font-weight: 400;
-    margin-bottom: 2rem;
-    letter-spacing: 0.05em;
-}
-
-.festive-popup-close-btn {
-    background-color: #FFFFFF;
-    color: #D32F2F;
-    border: none;
-    padding: 10px 30px;
-    font-size: 1.1rem;
-    border-radius: 50px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
-}
-
-.festive-popup-close-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
-}
-
-.festive-popup-close-btn:active {
-    transform: translateY(1px);
-}
-
-/* Decorations */
-.festive-popup-decoration {
-    font-size: 3rem;
-    margin-bottom: 1rem;
-    display: block;
-}
-/* ============================================
-   HOLIDAY FEATURE
-   ============================================ */
-
-/* Holiday Hint below Countdown */
-.holiday-hint {
-    font-size: 1.25rem;
-    color: #000000;
-    margin-top: 4px;
-    margin-bottom: 15px;
-    font-weight: 800;
-    opacity: 1;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.05);
-    animation: fadeInUp 1s ease-out;
-    letter-spacing: 0.5px;
-}
-
-body.night-mode .holiday-hint {
-    color: #FFFFFF;
-    font-weight: 900;
-    text-shadow: 0 0 20px rgba(255, 255, 255, 0.3), 0 2px 5px rgba(0,0,0,0.9);
-}
-
-/* Holiday Trigger in Footer */
-.holiday-trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: 10px;
-    padding: 2px 8px;
-    background-color: rgba(0, 0, 0, 0.05);
-    border-radius: 4px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border: 1px solid transparent;
-}
-
-.holiday-trigger:hover {
-    background-color: rgba(0, 0, 0, 0.1);
-    border-color: rgba(0, 0, 0, 0.1);
-    transform: translateY(-1px);
-}
-
-body.night-mode .holiday-trigger {
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
-body.night-mode .holiday-trigger:hover {
-    background-color: rgba(255, 255, 255, 0.2);
-}
-
-/* Holiday Modal Styles */
-.holiday-modal {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0.9);
-    width: 90%;
-    max-width: 450px;
-    max-height: 80vh;
-    background: #F5F5DC;
-    border-radius: 20px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-    z-index: 3000;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    display: flex;
-    flex-direction: column;
+    max-height: 720px;
+    display: flex; flex-direction: column;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, .35), transparent 30%),
+        var(--paper);
+    border-radius: 6px 6px 10px 10px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 10px 22px var(--shadow), 0 2px 0 var(--gold-soft);
     overflow: hidden;
-    border: 1px solid rgba(0, 0, 0, 0.1);
+    transform-origin: 50% 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+/* inner gold frame */
+.page::after {
+    content: ''; position: absolute; inset: 10px; pointer-events: none;
+    border: 1px solid var(--gold-soft); border-radius: 3px; opacity: .8;
+}
+.page.under { z-index: 1; }
+.page.flip-out { z-index: 3; animation: flipOut .6s cubic-bezier(.5, 0, .85, .4) forwards; }
+.page.flip-in { z-index: 3; animation: flipIn .6s cubic-bezier(.15, .6, .4, 1) forwards; }
+@keyframes flipOut {
+    0% { transform: rotateX(0); filter: brightness(1); }
+    100% { transform: rotateX(100deg); filter: brightness(.7); }
+}
+@keyframes flipIn {
+    0% { transform: rotateX(100deg); filter: brightness(.7); }
+    100% { transform: rotateX(0); filter: brightness(1); }
 }
 
-.holiday-modal.show {
-    opacity: 1;
-    visibility: visible;
-    transform: translate(-50%, -50%) scale(1);
+/* Top red band with binder holes */
+.page-top {
+    position: relative; flex: none;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 22px 16px 10px;
+    background: linear-gradient(180deg, var(--red), var(--red-deep));
+    color: #f8e7b4;
+    border-bottom: 3px double var(--gold-soft);
+}
+.holes { position: absolute; top: 7px; left: 0; right: 0; display: flex; justify-content: space-around; padding: 0 22%; }
+.holes i { width: 13px; height: 13px; border-radius: 50%; background: var(--desk); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .5); }
+.ym { display: flex; align-items: baseline; gap: 10px; }
+.ym-main { font-size: 1.9rem; font-weight: 900; letter-spacing: .08em; }
+.ym-sub { font-size: 1.15rem; font-weight: 700; opacity: .9; letter-spacing: .08em; }
+.ganzhi { font-size: .95rem; letter-spacing: .25em; opacity: .85; }
+
+.page-body {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+    padding: 8px 22px 6px; text-align: center;
+}
+.big-day {
+    font-size: clamp(5.5rem, 21dvh, 9.5rem); line-height: 1; font-weight: 900;
+    color: var(--ink); letter-spacing: -.02em;
+    text-shadow: 0 2px 0 rgba(255, 255, 255, .45);
+}
+.big-day.red { color: var(--red); }
+body.night-mode .big-day { text-shadow: none; }
+
+.weekday-row { display: flex; gap: 10px; align-items: baseline; font-size: 1.3rem; font-weight: 700; flex-wrap: wrap; justify-content: center; }
+.dot-sep { color: var(--gold); }
+.lunar-text { color: var(--ink-soft); }
+.lunar-text.mark { color: var(--red); }
+
+.hol-line { margin: 2px 0 4px; display: flex; align-items: center; gap: 8px; font-size: 1.05rem; font-weight: 700; color: var(--red); }
+.hol-seal {
+    display: inline-grid; place-items: center; width: 22px; height: 22px;
+    font-size: .8rem; font-weight: 900; line-height: 1; color: #fff7e6;
+    background: var(--red); border-radius: 3px; transform: rotate(-6deg);
+    box-shadow: 0 0 0 1.5px var(--paper), 0 0 0 2.5px var(--red);
 }
 
-.holiday-modal-header {
-    padding: 20px;
-    background-color: rgba(0, 0, 0, 0.03);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
+.ornament { width: 70%; height: 10px; display: grid; place-items: center; position: relative; }
+.ornament::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid var(--gold-soft); }
+.ornament span { width: 9px; height: 9px; background: var(--red); transform: rotate(45deg); position: relative; box-shadow: 0 0 0 4px var(--paper); }
 
-.holiday-modal-header h3 {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #333;
+.yiji { width: 100%; display: grid; gap: 8px; }
+.yiji-row { display: flex; align-items: center; gap: 12px; text-align: left; }
+.badge {
+    flex: none; display: grid; place-items: center; width: 38px; height: 38px;
+    font-size: 1.25rem; font-weight: 900; color: #fff7e6; border-radius: 50%;
 }
+html[lang="en"] .badge { font-size: .95rem; }
+.badge.yi { background: var(--red); }
+.badge.ji { background: #4a3f36; }
+body.night-mode .badge.ji { background: #6f6257; }
+.yiji-text { font-size: 1.2rem; font-weight: 700; line-height: 1.35; }
 
-.holiday-modal-body {
-    padding: 10px 20px;
-    overflow-y: auto;
-    flex: 1;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(0,0,0,0.2) transparent;
+.quote {
+    width: 100%; padding: 8px 10px; background: transparent;
+    border: 0; border-top: 1px dashed var(--gold-soft); border-bottom: 1px dashed var(--gold-soft);
+    font-size: clamp(2rem, 8.5vw, 2.8rem); font-weight: 900; letter-spacing: .22em; text-indent: .22em;
+    color: var(--red);
 }
-
-.holiday-modal-body::-webkit-scrollbar {
-    width: 6px;
+.quote.en { font-size: 1.25rem; letter-spacing: .01em; text-indent: 0; line-height: 1.4; font-weight: 700; font-style: italic; }
+.lucky-btn {
+    min-height: 52px; width: 100%; padding: 0 16px;
+    font-size: 1.2rem; font-weight: 900; letter-spacing: .1em;
+    color: var(--red-deep); background: linear-gradient(180deg, #f3d68a, #d9ac4a);
+    border: 2px solid var(--gold); border-radius: 8px; box-shadow: 0 3px 0 var(--red-deep);
 }
+.lucky-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--red-deep); }
 
-.holiday-modal-body::-webkit-scrollbar-thumb {
-    background-color: rgba(0,0,0,0.2);
-    border-radius: 10px;
+.page-foot { flex: none; padding: 4px 16px 18px; text-align: center; font-size: .95rem; color: var(--ink-soft); letter-spacing: .08em; }
+
+/* ---------- Month page ---------- */
+.month-body { justify-content: flex-start; gap: 4px; padding-top: 10px; overflow-y: auto; }
+.weekrow, .grid { width: 100%; display: grid; grid-template-columns: repeat(7, 1fr); }
+.weekrow span { padding: 4px 0; font-weight: 900; font-size: 1rem; color: var(--ink-soft); }
+.weekrow .red, .cell.red .g { color: var(--red); }
+.grid { gap: 3px; }
+.cell {
+    position: relative; min-height: 52px; padding: 4px 0 2px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    background: transparent; border: 1px solid transparent; border-radius: 6px;
+    font-family: inherit;
 }
+.cell.empty { pointer-events: none; }
+.cell .g { font-size: 1.35rem; font-weight: 900; line-height: 1.1; }
+.cell .lu { font-size: .72rem; color: var(--ink-soft); line-height: 1.1; white-space: nowrap; }
+.cell.lmark .lu { color: var(--red); font-weight: 900; }
+.cell.lmark { background: rgba(184, 137, 46, .16); }
+.cell.today { border-color: var(--red); background: rgba(179, 38, 30, .12); }
+.cell.sel { box-shadow: 0 0 0 2px var(--gold) inset; }
+.hdot { position: absolute; top: 4px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+.legend .hdot, .legend .lsq { position: static; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.legend .lsq { width: 10px; height: 10px; background: rgba(184, 137, 46, .5); border-radius: 2px; }
+.legend { display: flex; gap: 18px; justify-content: center; font-size: .85rem; color: var(--ink-soft); padding: 6px 0 2px; }
+.hol-list { list-style: none; width: 100%; font-size: 1rem; font-weight: 700; display: grid; gap: 2px; text-align: left; padding: 4px 4px 12px; }
+.hol-list b { color: var(--red); display: inline-block; min-width: 1.8em; }
+.hol-list .none { color: var(--ink-soft); font-weight: 400; }
 
-.holiday-month-group {
-    margin-bottom: 20px;
+/* ---------- Pager ---------- */
+.pager {
+    display: flex; gap: 8px; justify-content: center;
+    padding: 6px 12px max(12px, env(safe-area-inset-bottom));
 }
-
-.holiday-month-title {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: #8B4513;
-    border-bottom: 1px solid rgba(139, 69, 19, 0.2);
-    padding-bottom: 4px;
-    margin-bottom: 10px;
-    font-weight: 700;
+.pager-btn {
+    flex: 1; max-width: 150px; min-height: 56px; padding: 0 8px;
+    font-size: 1.1rem; font-weight: 900; letter-spacing: .06em;
+    background: var(--paper); border: 2px solid var(--gold); border-radius: 8px; box-shadow: 0 3px 0 var(--shadow);
 }
+.pager-btn:active { transform: translateY(2px); box-shadow: none; }
+.pager-today { background: var(--red); color: #fff7e6; border-color: var(--red-deep); }
+.pager-today.is-here { opacity: .65; }
 
-.holiday-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 10px 0;
-    border-bottom: 1px dashed rgba(0, 0, 0, 0.05);
+/* ---------- Lucky dialog ---------- */
+.lucky {
+    position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px;
+    background: rgba(25, 12, 6, .65);
 }
-
-.holiday-item:last-child {
-    border-bottom: none;
+.lucky-card {
+    width: min(94vw, 420px); padding: 22px 16px 18px; text-align: center;
+    background: var(--paper); border: 3px double var(--gold); border-radius: 10px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
 }
-
-.holiday-info {
-    text-align: left;
+.lucky-card h2 { font-size: 1.6rem; color: var(--red); letter-spacing: .2em; margin-bottom: 14px; }
+.lucky-row { display: grid; gap: 14px; }
+.lucky-num { display: flex; justify-content: center; gap: 8px; }
+.digit {
+    width: 22vw; max-width: 74px; aspect-ratio: 3 / 4; display: grid; place-items: center;
+    font-size: clamp(2.4rem, 12vw, 3.6rem); font-weight: 900; font-variant-numeric: tabular-nums;
+    color: #fff3cf; background: linear-gradient(180deg, var(--red), var(--red-deep));
+    border-radius: 8px; border: 2px solid var(--gold); box-shadow: 0 3px 0 rgba(0, 0, 0, .35);
 }
+.digit.spin { opacity: .85; }
+.lucky-note { margin: 14px 0; font-size: .9rem; color: var(--ink-soft); }
+.lucky-actions { display: flex; gap: 10px; justify-content: center; }
 
-.holiday-name {
-    font-size: 1rem;
-    font-weight: 500;
-    color: #222;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+/* ---------- Share capture host (4:5) ---------- */
+.share-host {
+    position: fixed; left: -10000px; top: 0; width: 540px; height: 675px; padding: 28px;
+    display: grid; background: var(--desk);
 }
+.share-host .page { width: 100%; max-height: none; animation: none; transform: none; }
+.share-host .page::after { display: none; }
 
-.holiday-date {
-    font-size: 0.85rem;
-    color: #666;
+@media (max-height: 640px) {
+    .toolbar { padding-top: 6px; gap: 6px; }
+    .tool-btn { min-height: 38px; font-size: .9rem; }
+    .pager-btn { min-height: 48px; }
+    .page-top { padding-top: 18px; }
+    .lucky-btn { min-height: 46px; }
 }
-
-.mandatory-badge {
-    font-size: 0.65rem;
-    background-color: #DC143C;
-    color: white;
-    padding: 1px 6px;
-    border-radius: 10px;
-    text-transform: uppercase;
-    font-weight: 700;
+@media (max-width: 380px) {
+    .tool-btn { min-width: 56px; padding: 0 10px; }
+    .yiji-text { font-size: 1.05rem; }
 }
-
-/* Night Mode Holiday Modal */
-body.night-mode .holiday-modal {
-    background: #2C2C2C;
-    border-color: rgba(255, 255, 255, 0.1);
-    color: #E0E0E0;
-}
-
-body.night-mode .holiday-modal-header {
-    background-color: rgba(255, 255, 255, 0.03);
-}
-
-body.night-mode .holiday-modal-header h3,
-body.night-mode .holiday-name {
-    color: #E0E0E0;
-}
-
-body.night-mode .holiday-month-title {
-    color: #D2B48C;
-    border-color: rgba(210, 180, 140, 0.3);
-}
-
-body.night-mode .holiday-date {
-    color: #AAA;
-}
-
-body.night-mode .holiday-item {
-    border-color: rgba(255, 255, 255, 0.05);
-}
-
-/* Responsive */
-@media (max-width: 480px) {
-    .holiday-modal {
-        width: 95%;
-        max-height: 85vh;
-    }
-    
-    .holiday-name {
-        font-size: 0.9rem;
-    }
+@media (prefers-reduced-motion: reduce) {
+    .page.flip-out, .page.flip-in { animation: none; }
+    body, .tool-btn { transition: none; }
 }

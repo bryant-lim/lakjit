@@ -1,0 +1,5 @@
+{
+  "_readme": "Extra public holidays, merged with the built-in ones (New Year, Labour Day, National Day, Malaysia Day, Christmas, Chinese New Year days 1-2). Add each year's gazetted dates here, e.g. Hari Raya, Deepavali, Wesak, Thaipusam. Format: {\"date\": \"YYYY-MM-DD\", \"zh\": \"中文名\", \"en\": \"English name\"}.",
+  "2026": [],
+  "2027": []
+}
