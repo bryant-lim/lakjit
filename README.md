@@ -19,8 +19,10 @@ Built in: 元旦, 勞動節, 國慶日 (31 Aug), 馬來西亞日 (16 Sep), 聖�
 Holidays whose dates are announced each year (Hari Raya, Deepavali, Wesak, Thaipusam, state holidays …) go in `static/holidays.json`:
 
 ```json
-{ "2027": [ { "date": "2027-11-06", "zh": "屠妖節", "en": "Deepavali" } ] }
+{ "2027": [ { "date": "YYYY-MM-DD", "zh": "中文名", "en": "English name" } ] }
 ```
+
+**Yearly chore:** each December, add next year's gazetted dates (source: publicholidays.com.my or the government gazette). Until a year is filled in, only the built-in holidays are marked for it.
 
 ## Project layout
 ```
