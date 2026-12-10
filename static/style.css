@@ -52,7 +52,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .toolbar {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
     width: min(94vw, 460px); margin: 0 auto;
-    padding: max(10px, env(safe-area-inset-top)) 0 6px;
+    padding: calc(max(0px, env(safe-area-inset-top)) + 14px) 0 8px; /* clear the iPhone status bar / notch with room to spare */
 }
 .tool-group { display: flex; gap: 8px; }
 .icon-btn { width: 44px; min-width: 44px; padding: 0; display: grid; place-items: center; }
