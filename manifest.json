@@ -1,12 +1,12 @@
 {
   "name": "Lakjit | 曆日",
   "short_name": "Lakjit",
-  "description": "Modern Traditional Chinese Calendar - Your daily digital companion for lunar dates and auspicious activities",
+  "description": "Vintage-style Chinese calendar: lunar dates, 宜忌, public holidays and 初一/十五 reminders",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F5F5DC",
-  "theme_color": "#F5F5DC",
-  "orientation": "portrait",
+  "background_color": "#f6ecd2",
+  "theme_color": "#7a1f1a",
+  "orientation": "any",
   "icons": [
     {
       "src": "static/icon-192.jpg",
@@ -21,7 +21,10 @@
       "purpose": "any maskable"
     }
   ],
-  "categories": ["lifestyle", "utilities"],
+  "categories": [
+    "lifestyle",
+    "utilities"
+  ],
   "lang": "zh-Hant",
   "dir": "ltr"
 }
