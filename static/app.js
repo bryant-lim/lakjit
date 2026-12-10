@@ -750,14 +750,14 @@
             sOn: '已開啟。下次初一或十五的前2天早上8點會通知你。',
             sOff: '提醒已關閉，不會再收到通知。',
             sBlocked: '通知被關閉了。請到手機「設定」裡，允許曆日傳送通知，再回來開啟。',
-            sNoIos: '要收到通知，iPhone 需要先把曆日「加到主畫面」，再從主畫面的圖示打開。請照下面的步驟做。',
+            sNoIos: '⚠ 目前打不開提醒：iPhone 的瀏覽器（Safari、Chrome 都一樣）不能直接收通知。請先把曆日「加到主畫面」，再從主畫面的圖示打開，才能開啟提醒。請照下面的步驟做。',
             sNoSupport: '這個瀏覽器不支援通知。請改用 Chrome 或 Safari。',
             sNoServer: '提醒功能暫時還沒有準備好，請稍後再試。',
             sFail: '開啟失敗，請檢查網路後再試一次。',
             sWorking: '請稍候⋯⋯',
             guide: '如何加到主畫面',
-            iosTitle: 'iPhone（Safari）', androidTitle: 'Android（Chrome）',
-            ios: ['用 Safari 打開本頁（不要用 LINE 或 Facebook 裡面的網頁）', '點螢幕下方的「分享」按鈕（方框加向上箭頭）', '往下滑，點「加到主畫面」，再點右上角「加入」', '回到手機桌面，點「曆日」圖示打開', '點上方的鈴鐺，打開提醒'],
+            iosTitle: 'iPhone（Safari 或 Chrome）', androidTitle: 'Android（Chrome）',
+            ios: ['用 Safari 或 Chrome 打開本頁（不要用 LINE 或 Facebook 裡面的網頁）', '點「分享」按鈕（方框加向上箭頭）。Safari 在螢幕下方，Chrome 在網址列右邊', '往下滑，點「加到主畫面」，再點「加入」', '回到手機桌面，點「曆日」圖示打開（一定要從這個圖示打開）', '點上方的鈴鐺，打開提醒'],
             android: ['用 Chrome 打開本頁', '點右上角的「⋮」選單', '點「安裝應用程式」或「加到主畫面」', '打開後，點上方的鈴鐺，打開提醒'],
             installed: '你已經在使用主畫面版本。', close: '關閉'
         },
@@ -768,14 +768,14 @@
             sOn: 'On. You will be notified at 8 AM, 2 days before the next 初一 or 十五.',
             sOff: 'Reminders are off. No more notifications.',
             sBlocked: 'Notifications are blocked. Allow them for Lakjit in your phone Settings, then come back and turn this on.',
-            sNoIos: 'On iPhone, add Lakjit to your Home Screen first, then open it from that icon. Follow the steps below.',
+            sNoIos: '⚠ Reminders cannot be turned on here: iPhone browsers (Safari and Chrome alike) cannot receive notifications. Add Lakjit to your Home Screen first, then open it from that icon. Follow the steps below.',
             sNoSupport: 'This browser does not support notifications. Try Chrome or Safari.',
             sNoServer: 'Reminders are not ready yet. Please try again later.',
             sFail: 'Could not turn on. Check your connection and try again.',
             sWorking: 'Please wait…',
             guide: 'How to add to Home Screen',
-            iosTitle: 'iPhone (Safari)', androidTitle: 'Android (Chrome)',
-            ios: ['Open this page in Safari (not inside LINE or Facebook)', 'Tap the Share button at the bottom (a square with an arrow)', 'Scroll down, tap “Add to Home Screen”, then “Add”', 'Go to your Home Screen and open “Lakjit”', 'Tap the bell at the top to turn reminders on'],
+            iosTitle: 'iPhone (Safari or Chrome)', androidTitle: 'Android (Chrome)',
+            ios: ['Open this page in Safari or Chrome (not inside LINE or Facebook)', 'Tap the Share button (a square with an arrow). In Safari it is at the bottom; in Chrome it is next to the address bar', 'Scroll down, tap “Add to Home Screen”, then “Add”', 'Go to your Home Screen and open “Lakjit” from that icon (important)', 'Tap the bell at the top to turn reminders on'],
             android: ['Open this page in Chrome', 'Tap the ⋮ menu at the top right', 'Tap “Install app” or “Add to Home screen”', 'Open it, then tap the bell at the top to turn reminders on'],
             installed: 'You are using the Home Screen version.', close: 'Close'
         }
@@ -846,6 +846,9 @@
         sw.classList.toggle('is-on', remindOn);
         const blocked = !pushSupported();
         sw.disabled = remindBusy || (blocked && !isIOS);
+        sw.classList.toggle('is-unavailable', blocked);
+        sw.setAttribute('aria-disabled', String(blocked));
+        $('#remind-status').classList.toggle('warn', blocked || remindMsg === r.sBlocked);
         $('#remind-status').textContent = remindBusy ? r.sWorking : remindMsg || (blocked ? (isIOS && !isStandalone() ? r.sNoIos : r.sNoSupport) : remindOn ? r.sOn : '');
         $('#guide-summary').textContent = r.guide;
         const list = (a) => '<ol>' + a.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol>';
@@ -874,11 +877,17 @@
     remindEl.addEventListener('click', (e) => { if (e.target === remindEl) closeRemind(); });
     $('#remind-switch').addEventListener('click', async () => {
         if (remindBusy) return;
-        if (!pushSupported()) { remindMsg = isIOS && !isStandalone() ? R[lang].sNoIos : R[lang].sNoSupport; $('#remind-guide').open = true; renderRemind(); return; }
+        if (!pushSupported()) { remindMsg = isIOS && !isStandalone() ? R[lang].sNoIos : R[lang].sNoSupport; $('#remind-guide').open = true; renderRemind(); nudgeRemind(); return; }
         remindBusy = true; remindMsg = ''; renderRemind();
         if (remindOn) await turnOff(); else await turnOn();
         remindBusy = false; renderRemind();
     });
+    // Tapping the switch when reminders can't work must visibly do something
+    function nudgeRemind() {
+        const st = $('#remind-status');
+        st.classList.remove('pulse'); void st.offsetWidth; st.classList.add('pulse');
+        $('#remind-guide').scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    }
     // Keep the saved notification language in step with the page language
     async function syncPushLang() {
         if (!remindOn || !pushSupported()) return;

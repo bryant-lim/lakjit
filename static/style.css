@@ -300,12 +300,16 @@ html[lang="en"] .festive-text { font-size: .95rem; }
 .switch.is-on .switch-track { background: var(--red); }
 .switch.is-on .switch-knob { transform: translateX(24px); }
 .remind-status { min-height: 1.4em; margin: 10px 0; font-size: 1rem; line-height: 1.55; color: var(--ink-soft); }
+.switch.is-unavailable { opacity: .6; }
+.remind-status.warn { padding: 10px 12px; color: #5a1410; background: #fbe3d6; border-left: 5px solid var(--red); border-radius: 6px; font-weight: 700; }
+.remind-status.pulse { animation: remind-pulse .6s ease 2; }
+@keyframes remind-pulse { 50% { background: #f5b9a3; } }
 .guide { margin: 6px 0 14px; border-top: 1px dashed var(--gold); padding-top: 10px; }
 .guide summary { font-size: 1.05rem; font-weight: 700; color: var(--red); padding: 6px 0; cursor: pointer; }
 .guide h3 { font-size: 1rem; margin: 10px 0 4px; }
 .guide ol { margin: 0; padding-left: 1.4em; font-size: 1rem; line-height: 1.6; }
 .guide-ok { font-weight: 700; margin-top: 8px; }
-@media (prefers-reduced-motion: reduce) { .switch-track, .switch-knob { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .switch-track, .switch-knob { transition: none; } .remind-status.pulse { animation: none; } }
 
 /* ---------- New year red packet (初一–初三) ---------- */
 .packet {
