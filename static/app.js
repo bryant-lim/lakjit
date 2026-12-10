@@ -48,6 +48,7 @@
             legendHol: '公假', legendLunar: '初一 / 十五', noHolidays: '本月沒有公假',
             cny: (n) => n === 0 ? '今日農曆新年' : '距離農曆新年還有 ' + n + ' 天',
             reminder: (off, type) => off === 0 ? '今日是' + type + '，記得拜拜' : off === 1 ? '提醒：明天是' + type : '提醒：2天後是' + type,
+            packet: { title: '新年快樂', hint: '點擊拆紅包', note: '兩組幸運號碼，隨機產生，僅供娛樂參考', done: '收下紅包' },
             festive: {
                 newyear: (z) => ({
                     title: '新年快樂', lines: [z + '年行大運', z + '年大吉'],
@@ -77,6 +78,7 @@
                 const t = type === '農曆新年初一' ? 'Lunar New Year' : type === '初一' ? 'Lunar 1st' : 'Lunar 15th';
                 return off === 0 ? 'Today is ' + t + ' — time to pray' : off === 1 ? 'Reminder: tomorrow is ' + t : 'Reminder: ' + t + ' in 2 days';
             },
+            packet: { title: 'Happy New Year', hint: 'Tap to open', note: 'Two lucky numbers, random, for fun only', done: 'Collect' },
             festive: {
                 newyear: (z) => ({
                     title: 'Happy Lunar New Year', lines: ['Year of the ' + ZODIAC_EN[z] + ' · ' + z + '年行大運'],
@@ -525,7 +527,8 @@
     let luckyTimers = [];
     let lastFocus = null;
 
-    function drawLucky() {
+    function drawLucky() { drawInto(luckyRow); }
+    function drawInto(luckyRow) {
         luckyTimers.forEach(clearInterval);
         luckyTimers = [];
         const sets = [randNumber(), randNumber()];
@@ -547,6 +550,34 @@
             });
         });
     }
+    // 初一–初三 (lunar month 1, days 1-3): red packet on every load
+    const packetEl = $('#packet');
+    function isNewYearPeriod(d) { const l = Lunar.fromDate(d); return l.getMonth() === 1 && l.getDay() <= 3; }
+    function setupPacket() {
+        if (!isNewYearPeriod(new Date())) return;
+        const p = T().packet;
+        $('#packet-title').textContent = p.title;
+        $('#packet-hint').textContent = p.hint;
+        $('#packet-note').textContent = p.note;
+        $('#packet-done').textContent = p.done;
+        packetEl.hidden = false;
+        document.body.classList.add('packet-open');
+        $('#packet-open').focus();
+    }
+    $('#packet-open').addEventListener('click', () => {
+        $('#packet-stage').classList.add('opened');
+        $('#packet-open').hidden = true;
+        $('#packet-hint').hidden = true;
+        $('#packet-reveal').hidden = false;
+        drawInto($('#packet-row'));
+        $('#packet-done').focus();
+    });
+    $('#packet-done').addEventListener('click', () => {
+        luckyTimers.forEach(clearInterval);
+        packetEl.hidden = true;
+        document.body.classList.remove('packet-open');
+    });
+
     function openLucky() {
         lastFocus = document.activeElement;
         luckyEl.hidden = false;
@@ -729,6 +760,7 @@
         applyTheme();
         show(0);
         renderReminder();
+        setupPacket();
         // Optional data files; the page works without them
         fetch('static/quotes.json').then((r) => r.json()).then((d) => {
             if (d && Array.isArray(d.quotes) && d.quotes.length) { quotesEn = d.quotes; if (lang === 'en') show(0); }
