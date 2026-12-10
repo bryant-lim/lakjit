@@ -341,7 +341,7 @@
             quoteHtml +
             '<button type="button" class="lucky-btn" data-lucky><span aria-hidden="true">🎲</span> ' + t.lucky + '</button>' +
             '</div>' +
-            '<div class="page-foot">' + (realToday && !fest ? esc(t.cny(daysToCny(new Date()))) : '&nbsp;') + '</div>';
+            '<div class="page-foot">' + (realToday && !fest && !isNewYearPeriod(date) ? esc(t.cny(daysToCny(new Date()))) : '&nbsp;') + '</div>';
         return el;
     }
 
