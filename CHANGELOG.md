@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.0 — Installable app with push reminders
+- 🔔 button opens a reminder dialog with a big on/off switch. When on, the phone gets a notification at 8 AM, 2 days before every 初一 and 十五.
+- Plain 加到主畫面 install guide (iPhone Safari and Android Chrome) inside the dialog. iPhone only allows web push after the site is added to the Home Screen.
+- The service worker was never registered before, so the site was not really installable or offline-capable. Now it is. Added proper PNG icons (incl. maskable) and manifest id/scope.
+- Server side: Netlify Function for subscriptions (Netlify Blobs) and a daily scheduled sender. Needs VAPID keys set in Netlify (see README).
+
 ## 8.1 — Footer polish
 - Fixed the Chinese New Year countdown line overlapping the lucky-number button on iPhone. The big date now scales to the page height, and the footer is hidden only on very short screens.
 - Countdown number is bold red, with a zodiac animal badge for the coming year (🐐 for the Year of the Goat, 2027). The animal follows the next lunar year automatically.
