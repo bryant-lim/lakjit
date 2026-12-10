@@ -36,6 +36,8 @@
     const LUNAR_MONTH = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
     const ZODIAC = { '鼠': '鼠', '牛': '牛', '虎': '虎', '兔': '兔', '龙': '龍', '蛇': '蛇', '马': '馬', '羊': '羊', '猴': '猴', '鸡': '雞', '狗': '狗', '猪': '豬' };
 
+    const ZODIAC_EN = { '鼠': 'Rat', '牛': 'Ox', '虎': 'Tiger', '兔': 'Rabbit', '龍': 'Dragon', '蛇': 'Snake', '馬': 'Horse', '羊': 'Goat', '猴': 'Monkey', '雞': 'Rooster', '狗': 'Dog', '豬': 'Pig' };
+
     const UI = {
         cn: {
             month: '月曆', day: '日曆', lang: '切換語言 / Switch to English', night: '切換夜間模式', dayMode: '切換日間模式', share: '分享',
@@ -46,6 +48,21 @@
             legendHol: '公假', legendLunar: '初一 / 十五', noHolidays: '本月沒有公假',
             cny: (n) => n === 0 ? '今日農曆新年' : '距離農曆新年還有 <b class="cny-num">' + n + '</b> 天',
             reminder: (off, type) => off === 0 ? '今日是' + type + '，記得拜拜' : off === 1 ? '提醒：明天是' + type : '提醒：2天後是' + type,
+            packet: { title: '新年快樂', hint: '點擊拆紅包', note: '兩組幸運號碼，隨機產生，僅供娛樂參考', done: '收下紅包' },
+            festive: {
+                newyear: (z) => ({
+                    title: '新年快樂', lines: [z + '年行大運', z + '年大吉'],
+                    text: '祝您和家人身體健康、萬事如意。'
+                }),
+                eve: (z) => ({
+                    title: '除夕夜', lines: ['闔家團圓'],
+                    text: '忙了一整年，今晚放下工作和手機，回到家人身邊，圍著熱騰騰的團圓飯聊聊這一年。有家人在，就是最好的年。'
+                })
+            },
+            festiveBanner: {
+                newyear: (z) => '新年快樂！' + z + '年行大運、' + z + '年大吉',
+                eve: () => '今晚除夕，回家和家人吃團圓飯吧'
+            },
             shareFail: '無法產生圖片，請再試一次。', hint: '輕觸上方文字也可以',
             ym: (y, m) => y + ' 年 ' + (m + 1) + ' 月'
         },
@@ -58,8 +75,23 @@
             legendHol: 'Public holiday', legendLunar: 'Lunar 1st / 15th', noHolidays: 'No public holidays this month',
             cny: (n) => n === 0 ? 'Happy Chinese New Year!' : 'Chinese New Year in <b class="cny-num">' + n + '</b> days',
             reminder: (off, type) => {
-                const t = type === '初一' ? 'Lunar 1st' : 'Lunar 15th';
+                const t = type === '農曆新年初一' ? 'Lunar New Year' : type === '初一' ? 'Lunar 1st' : 'Lunar 15th';
                 return off === 0 ? 'Today is ' + t + ' — time to pray' : off === 1 ? 'Reminder: tomorrow is ' + t : 'Reminder: ' + t + ' in 2 days';
+            },
+            packet: { title: 'Happy New Year', hint: 'Tap to open', note: 'Two lucky numbers, random, for fun only', done: 'Collect' },
+            festive: {
+                newyear: (z) => ({
+                    title: 'Happy Lunar New Year', lines: ['Year of the ' + ZODIAC_EN[z] + ' · ' + z + '年行大運'],
+                    text: 'Wishing you and your family good health and prosperity.'
+                }),
+                eve: (z) => ({
+                    title: "New Year's Eve", lines: ['Family reunion'],
+                    text: 'Put work and phone aside tonight and be with your family. Share a warm reunion dinner and talk about the year gone by. Being together is the best part of the new year.'
+                })
+            },
+            festiveBanner: {
+                newyear: (z) => 'Happy Lunar New Year! Year of the ' + ZODIAC_EN[z],
+                eve: () => 'Tonight is reunion dinner — be with your family'
             },
             shareFail: 'Could not create the image. Please try again.', hint: '',
             ym: (y, m) => MONTH_EN[m] + ' ' + y
@@ -223,6 +255,18 @@
             special: dn === 1 ? '初一' : dn === 15 ? '初十五' : ''
         };
     }
+    // Lunar new year days, computed from the lunar calendar (never hardcoded):
+    //   'newyear' = 正月初一, 'eve' = 除夕 (the day before 正月初一, 29th or 30th of 臘月).
+    // Returns null on other days. `zodiac` is the animal of the NEW lunar year.
+    function festiveDay(date) {
+        const l = Lunar.fromDate(date);
+        if (l.getMonth() === 1 && l.getDay() === 1) return { type: 'newyear', zodiac: zodiacOf(l) };
+        const next = Lunar.fromDate(addDays(date, 1));
+        if (next.getMonth() === 1 && next.getDay() === 1) return { type: 'eve', zodiac: zodiacOf(next) };
+        return null;
+    }
+    function zodiacOf(l) { return ZODIAC[l.getYearShengXiao()] || l.getYearShengXiao(); }
+
     // Next 初一 / 十五 within the next 2 days (including today)
     function upcomingLunarMark(from) {
         for (let i = 0; i <= 2; i++) {
@@ -264,6 +308,15 @@
         const quote = lang === 'en' ? quoteFor(date, quotesEn) : quoteFor(date, QUOTES_CN);
         const zodiac = ZODIAC[l.getYearShengXiao()] || l.getYearShengXiao();
         const realToday = diffDays(date, new Date()) === 0;
+        const fest = festiveDay(date);
+        let quoteHtml = '<button type="button" class="quote' + (lang === 'en' ? ' en' : '') + '" data-lucky>' + esc(quote) + '</button>';
+        if (fest) {
+            const f = t.festive[fest.type](fest.zodiac);
+            quoteHtml = '<section class="festive ' + fest.type + '" data-lucky aria-label="' + esc(f.title) + '">' +
+                '<div class="festive-title">' + esc(f.title) + '</div>' +
+                f.lines.map((x) => '<div class="festive-line">' + esc(x) + '</div>').join('') +
+                '<p class="festive-text">' + esc(f.text) + '</p></section>';
+        }
 
         const head = lang === 'en'
             ? '<span class="ym-main">' + MONTH_EN[date.getMonth()] + '</span><span class="ym-sub">' + date.getFullYear() + '</span>'
@@ -274,7 +327,7 @@
             : info.monthName + info.dayName;
 
         const el = document.createElement('article');
-        el.className = 'page day-page' + (hols.length ? ' is-holiday' : '') + (info.special ? ' is-lunar-mark' : '');
+        el.className = 'page day-page' + (hols.length ? ' is-holiday' : '') + (info.special ? ' is-lunar-mark' : '') + (fest ? ' festive-day' : '');
         el.dataset.date = ymd(date);
         el.innerHTML =
             '<div class="page-top">' + holes() +
@@ -289,10 +342,10 @@
             '<div class="yiji-row"><span class="badge yi">' + t.yi + '</span><span class="yiji-text">' + esc(yi) + '</span></div>' +
             '<div class="yiji-row"><span class="badge ji">' + t.ji + '</span><span class="yiji-text">' + esc(ji) + '</span></div>' +
             '</div>' +
-            '<button type="button" class="quote' + (lang === 'en' ? ' en' : '') + '" data-lucky>' + esc(quote) + '</button>' +
+            quoteHtml +
             '<button type="button" class="lucky-btn" data-lucky><span aria-hidden="true">🎲</span> ' + t.lucky + '</button>' +
             '</div>' +
-            '<div class="page-foot">' + (realToday ? (function () { const c = nextCny(new Date()); return '<span class="cny-animal" aria-hidden="true">' + c.emoji + '</span><span>' + t.cny(c.days) + '</span>'; })() : '&nbsp;') + '</div>';
+            '<div class="page-foot">' + (realToday && !fest && !isNewYearPeriod(date) ? (function () { const c = nextCny(new Date()); return '<span class="cny-animal" aria-hidden="true">' + c.emoji + '</span><span>' + t.cny(c.days) + '</span>'; })() : '&nbsp;') + '</div>';
         return el;
     }
 
@@ -478,7 +531,8 @@
     let luckyTimers = [];
     let lastFocus = null;
 
-    function drawLucky() {
+    function drawLucky() { drawInto(luckyRow); }
+    function drawInto(luckyRow) {
         luckyTimers.forEach(clearInterval);
         luckyTimers = [];
         const sets = [randNumber(), randNumber()];
@@ -500,6 +554,34 @@
             });
         });
     }
+    // 初一–初三 (lunar month 1, days 1-3): red packet on every load
+    const packetEl = $('#packet');
+    function isNewYearPeriod(d) { const l = Lunar.fromDate(d); return l.getMonth() === 1 && l.getDay() <= 3; }
+    function setupPacket() {
+        if (!isNewYearPeriod(new Date())) return;
+        const p = T().packet;
+        $('#packet-title').textContent = p.title;
+        $('#packet-hint').textContent = p.hint;
+        $('#packet-note').textContent = p.note;
+        $('#packet-done').textContent = p.done;
+        packetEl.hidden = false;
+        document.body.classList.add('packet-open');
+        $('#packet-open').focus();
+    }
+    $('#packet-open').addEventListener('click', () => {
+        $('#packet-stage').classList.add('opened');
+        $('#packet-open').hidden = true;
+        $('#packet-hint').hidden = true;
+        $('#packet-reveal').hidden = false;
+        drawInto($('#packet-row'));
+        $('#packet-done').focus();
+    });
+    $('#packet-done').addEventListener('click', () => {
+        luckyTimers.forEach(clearInterval);
+        packetEl.hidden = true;
+        document.body.classList.remove('packet-open');
+    });
+
     function openLucky() {
         lastFocus = document.activeElement;
         luckyEl.hidden = false;
@@ -518,11 +600,21 @@
     let reminderKey = '';
     function renderReminder() {
         const box = $('#reminder');
-        const mark = upcomingLunarMark(new Date());
+        const now = new Date();
+        const fest = festiveDay(now);
+        if (fest) {
+            reminderKey = 'lakjit-reminder-' + fest.type + '-' + ymd(now);
+            if (store.get(reminderKey, '')) { box.hidden = true; return; }
+            $('#reminder-text').textContent = T().festiveBanner[fest.type](fest.zodiac);
+            box.classList.add('today');
+            box.hidden = false;
+            return;
+        }
+        const mark = upcomingLunarMark(now);
         if (!mark) { box.hidden = true; reminderKey = ''; return; }
         reminderKey = 'lakjit-reminder-' + ymd(mark.date) + '-' + mark.offset;
         if (store.get(reminderKey, '')) { box.hidden = true; return; }
-        $('#reminder-text').textContent = T().reminder(mark.offset, mark.type === '十五' ? '十五' : '初一');
+        $('#reminder-text').textContent = T().reminder(mark.offset, mark.type === '十五' ? '十五' : Lunar.fromDate(mark.date).getMonth() === 1 ? '農曆新年初一' : '初一');
         box.classList.toggle('today', mark.offset === 0);
         box.hidden = false;
     }
@@ -672,6 +764,7 @@
         applyTheme();
         show(0);
         renderReminder();
+        setupPacket();
         // Optional data files; the page works without them
         fetch('static/quotes.json').then((r) => r.json()).then((d) => {
             if (d && Array.isArray(d.quotes) && d.quotes.length) { quotesEn = d.quotes; if (lang === 'en') show(0); }

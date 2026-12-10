@@ -38,3 +38,10 @@
 - Holiday dates come from one third-party site and have not been checked against the official gazette. No replacement days are marked.
 - Reminders show only when the app is open (no push notifications).
 - 宜忌 comes from a formula-based almanac library and may differ from printed 通勝.
+
+## Unreleased
+
+### Added
+- **Lunar new year greetings.** On 除夕 (the day before 正月初一, computed from the lunar calendar, so 29 or 30 臘月) the day page and banner show a warm family-reunion-dinner message. On 正月初一 they show 新年快樂 plus "<animal>年行大運 / <animal>年大吉" using the new year's zodiac. English text included.
+- The 2-days-early banner now says 農曆新年初一 instead of 初一 for the lunar new year.
+- **Red packet on 初一–初三.** Every time the site loads during the first three days of the lunar new year, a red packet covers the page. Tapping it reveals two 4-digit lucky numbers, then 收下紅包 shows the calendar. Dates come from the lunar calendar.
