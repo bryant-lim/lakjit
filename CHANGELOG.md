@@ -1,0 +1,36 @@
+# Changelog
+
+## 8.0 — Vintage calendar redesign
+
+### Fixed
+- **Lucky numbers did nothing when tapped.** The old script crashed on elements that no longer existed, so the tap handlers never attached. The page was rebuilt without those dependencies.
+- **Daily quote** is now picked per date from a shuffled list: the same for everyone on a given day, no repeats until the whole list has been used, and it updates at midnight.
+- **Reminders and holidays no longer depend on a 2026-only table.** 初一/十五 dates and the Chinese New Year countdown are computed from the lunar calendar.
+- **Holiday fetch was blocked by the site's own security policy.** Holidays now load from a local file.
+- **Service worker** was cache-first and could keep returning visitors on an old version. It is now network-first, with the cache as the offline fallback.
+
+### Added
+- **Flip navigation** between days (buttons, swipe, ← →) with a tear-off page animation. Respects "reduce motion".
+- **Monthly calendar view** with the lunar day on each date, 初一/十五 highlighted, and a holiday list under the grid.
+- **Public holiday marks:** a small 假 seal on the day page and a dot in the month view. State-only holidays carry the state in brackets, e.g. `Hari Gawai (Sarawak)`, and use a hollow mark.
+- **2027 Malaysia holidays** (national and state) in `static/holidays.json`. Source: calendarmalaysia.com.
+- **初一 / 十五 reminder banner** 2 days before, 1 day before and on the day, dismissible per reminder.
+- **Lucky numbers:** two random 4-digit numbers, "again" button, no auto-close.
+- **Year label** (干支 and zodiac) in the page header.
+- Share image uses the native share sheet on phones.
+
+### Changed
+- **Design:** vintage tear-off calendar look; blossom animation removed; flat buttons; no inner frame; large type and tap targets for older users.
+- **宜忌** shown in everyday Traditional Chinese (e.g. 拜拜, 沖涼, 搬新家), with common items listed first. Badges now read 適合 / 小心.
+- **Toolbar:** language and theme toggles are icons at the top right.
+- Libraries (`lunar-javascript`, `html2canvas`) are self-hosted in `static/vendor/`; the security policy is tighter.
+- `app.py` is now a small local dev server only.
+
+### Removed
+- Duplicate Flask template (`templates/index.html`) and `demo.html`.
+- The 2026 Year-of-the-Horse quote set and the test notification button.
+
+### Known limitations
+- Holiday dates come from one third-party site and have not been checked against the official gazette. No replacement days are marked.
+- Reminders show only when the app is open (no push notifications).
+- 宜忌 comes from a formula-based almanac library and may differ from printed 通勝.
