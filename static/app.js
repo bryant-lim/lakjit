@@ -145,22 +145,47 @@
     // static/holidays.json and is merged in.
     // ---------------------------------------------------------------
     const FIXED_HOLIDAYS = [
-        [1, 1, '元旦', "New Year's Day"], [5, 1, '勞動節', 'Labour Day'], [8, 31, '國慶日', 'National Day'],
+        [1, 1, '元旦', "New Year's Day", ['Johor', 'Kedah', 'Kelantan', 'Perlis', 'Terengganu']],
+        [5, 1, '勞動節', 'Labour Day'], [8, 31, '國慶日', 'National Day'],
         [9, 16, '馬來西亞日', 'Malaysia Day'], [12, 25, '聖誕節', 'Christmas Day']
     ];
+    const STATES = {
+        'Johor': '柔佛', 'Kedah': '吉打', 'Kelantan': '吉蘭丹', 'Melaka': '馬六甲', 'Negeri Sembilan': '森美蘭',
+        'Pahang': '彭亨', 'Penang': '檳城', 'Perak': '霹靂', 'Perlis': '玻璃市', 'Sabah': '沙巴', 'Sarawak': '砂拉越',
+        'Selangor': '雪蘭莪', 'Terengganu': '登嘉樓', 'Kuala Lumpur': '吉隆坡', 'Labuan': '納閩', 'Putrajaya': '布城'
+    };
     let extraHolidays = {};
     const holidayCache = {};
+    // date -> array of { cn, en, states?, except? }. `states` = only observed there;
+    // `except` = national, but not observed in those states.
     function holidaysOfYear(year) {
         if (holidayCache[year]) return holidayCache[year];
         const map = {};
-        FIXED_HOLIDAYS.forEach((h) => { map[year + '-' + pad2(h[0]) + '-' + pad2(h[1])] = { cn: h[2], en: h[3] }; });
+        const add = (date, h) => {
+            const list = map[date] || (map[date] = []);
+            if (!list.some((x) => x.en === h.en)) list.push(h);
+        };
+        FIXED_HOLIDAYS.forEach((h) => add(year + '-' + pad2(h[0]) + '-' + pad2(h[1]), { cn: h[2], en: h[3], except: h[4] || null }));
         const cny = cnyDate(year);
-        map[ymd(cny)] = { cn: '農曆新年', en: 'Chinese New Year' };
-        map[ymd(addDays(cny, 1))] = { cn: '農曆新年假期', en: 'Chinese New Year Holiday' };
-        (extraHolidays[year] || []).forEach((h) => { if (h.date) map[h.date] = { cn: h.zh || h.en || '', en: h.en || h.zh || '' }; });
+        add(ymd(cny), { cn: '農曆新年', en: 'Chinese New Year' });
+        add(ymd(addDays(cny, 1)), { cn: '農曆新年假期', en: 'Chinese New Year Holiday' });
+        (extraHolidays[year] || []).forEach((h) => {
+            if (h.date) add(h.date, { cn: h.zh || h.en || '', en: h.en || h.zh || '', states: h.states || null, except: h.except || null });
+        });
         return (holidayCache[year] = map);
     }
-    const holidayOn = (d) => holidaysOfYear(d.getFullYear())[ymd(d)] || null;
+    const holidayOn = (d) => holidaysOfYear(d.getFullYear())[ymd(d)] || [];
+    const isNational = (h) => !h.states;
+    // Name plus a bracket naming the state(s), e.g. "Hari Gawai (Sarawak)"
+    function holLabel(h) {
+        const names = (list) => list.map((n) => lang === 'en' ? n : (STATES[n] || n)).join(lang === 'en' ? ', ' : '、');
+        let scope = '';
+        if (h.states) scope = lang === 'en' ? '(' + names(h.states) + ')' : '（' + names(h.states) + '）';
+        else if (h.except) scope = lang === 'en' ? '(except ' + names(h.except) + ')' : '（' + names(h.except) + '除外）';
+        return { name: h[lang], scope: scope };
+    }
+    const holHtml = (h) => { const l = holLabel(h); return esc(l.name) + (l.scope ? ' <small class="scope">' + esc(l.scope) + '</small>' : ''); };
+    const holText = (h) => { const l = holLabel(h); return l.name + (l.scope ? ' ' + l.scope : ''); };
 
     // ---------------------------------------------------------------
     // Lunar helpers
@@ -218,7 +243,8 @@
         const t = T();
         const info = lunarInfo(date);
         const l = info.l;
-        const hol = holidayOn(date);
+        const hols = holidayOn(date);
+        const natl = hols.some(isNational);
         const yi = trad(l.getDayYi()).join('，');
         const ji = trad(l.getDayJi()).join('，');
         const quote = lang === 'en' ? quoteFor(date, quotesEn) : quoteFor(date, QUOTES_CN);
@@ -234,16 +260,16 @@
             : info.monthName + info.dayName;
 
         const el = document.createElement('article');
-        el.className = 'page day-page' + (hol ? ' is-holiday' : '') + (info.special ? ' is-lunar-mark' : '');
+        el.className = 'page day-page' + (hols.length ? ' is-holiday' : '') + (info.special ? ' is-lunar-mark' : '');
         el.dataset.date = ymd(date);
         el.innerHTML =
             '<div class="page-top">' + holes() +
             '<div class="ym">' + head + '</div><div class="ganzhi">' + esc(gz) + '</div></div>' +
             '<div class="page-body">' +
-            '<div class="big-day' + (date.getDay() === 0 || hol ? ' red' : '') + '">' + pad2(date.getDate()) + '</div>' +
+            '<div class="big-day' + (date.getDay() === 0 || natl ? ' red' : '') + '">' + pad2(date.getDate()) + '</div>' +
             '<div class="weekday-row"><span>' + WEEK[lang][date.getDay()] + '</span><span class="dot-sep">·</span>' +
             '<span class="lunar-text' + (info.special ? ' mark' : '') + '">' + esc(lunarText) + '</span></div>' +
-            (hol ? '<div class="hol-line"><span class="hol-seal" title="' + esc(hol[lang]) + '">' + t.holidayMark + '</span><span>' + esc(hol[lang]) + '</span></div>' : '') +
+            (hols.length ? '<div class="hol-lines">' + hols.map((h) => '<div class="hol-line"><span class="hol-seal' + (isNational(h) ? '' : ' state') + '">' + t.holidayMark + '</span><span>' + holHtml(h) + '</span></div>').join('') + '</div>' : '') +
             '<div class="ornament" aria-hidden="true"><span></span></div>' +
             '<div class="yiji">' +
             '<div class="yiji-row"><span class="badge yi">' + t.yi + '</span><span class="yiji-text">' + esc(yi) + '</span></div>' +
@@ -275,23 +301,23 @@
         for (let d = 1; d <= dim; d++) {
             const date = new Date(y, m, d);
             const info = lunarInfo(date);
-            const hol = holidayOn(date);
+            const hols = holidayOn(date);
             const cls = ['cell'];
-            if (date.getDay() === 0 || hol) cls.push('red');
-            if (hol) cls.push('hol');
+            if (date.getDay() === 0 || hols.some(isNational)) cls.push('red');
+            if (hols.length) cls.push('hol');
             if (info.special) cls.push('lmark');
             if (diffDays(date, today) === 0) cls.push('today');
             if (ymd(date) === ymd(viewDate)) cls.push('sel');
             const lunarLabel = info.dayNum === 1 ? (lang === 'en' ? 'L' + Math.abs(info.monthNum) + '/1' : info.monthName) : (lang === 'en' ? 'L' + info.dayNum : info.dayName);
             cells += '<button type="button" class="' + cls.join(' ') + '" data-date="' + ymd(date) + '"' +
-                ' aria-label="' + ymd(date) + (hol ? ' ' + esc(hol[lang]) : '') + '">' +
+                ' aria-label="' + ymd(date) + (hols.length ? ' ' + esc(hols.map(holText).join('; ')) : '') + '">' +
                 '<span class="g">' + d + '</span><span class="lu">' + esc(lunarLabel) + '</span>' +
-                (hol ? '<i class="hdot" aria-hidden="true"></i>' : '') + '</button>';
-            if (hol) listed.push({ d, name: hol[lang] });
+                (hols.length ? '<i class="hdot' + (hols.some(isNational) ? '' : ' state') + '" aria-hidden="true"></i>' : '') + '</button>';
+            hols.forEach((h) => listed.push({ d, html: holHtml(h), state: !isNational(h) }));
         }
         const wk = WEEK_SHORT[lang].map((w, i) => '<span class="' + (i === 0 ? 'red' : '') + '">' + w + '</span>').join('');
         const list = listed.length
-            ? listed.map((h) => '<li><b>' + h.d + '</b> ' + esc(h.name) + '</li>').join('')
+            ? listed.map((h) => '<li class="' + (h.state ? 'st' : '') + '"><b>' + h.d + '</b> ' + h.html + '</li>').join('')
             : '<li class="none">' + t.noHolidays + '</li>';
 
         const el = document.createElement('article');

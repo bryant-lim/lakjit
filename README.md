@@ -16,6 +16,8 @@ A tear-off style Chinese calendar for everyday use: big readable date, lunar dat
 ## Public holidays
 Built in: 元旦, 勞動節, 國慶日 (31 Aug), 馬來西亞日 (16 Sep), 聖誕節, and 農曆新年 day 1–2 (computed from the lunar calendar).
 
+State-only holidays are shown with the state in brackets, e.g. `Hari Gawai (Sarawak)`, with a hollow seal/dot; national holidays get a solid one. Add `"states": ["Sarawak"]` for state-only entries, or `"except": [...]` for national ones some states don't observe.
+
 Holidays whose dates are announced each year (Hari Raya, Deepavali, Wesak, Thaipusam, state holidays …) go in `static/holidays.json`:
 
 ```json

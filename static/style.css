@@ -151,7 +151,7 @@ body.night-mode .big-day { text-shadow: none; }
 .lunar-text { color: var(--ink-soft); }
 .lunar-text.mark { color: var(--red); }
 
-.hol-line { margin: 2px 0 4px; display: flex; align-items: center; gap: 8px; font-size: 1.05rem; font-weight: 700; color: var(--red); }
+.hol-line { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; text-align: left; font-weight: 700; color: var(--red); }
 .hol-seal {
     display: inline-grid; place-items: center; width: 22px; height: 22px;
     font-size: .8rem; font-weight: 900; line-height: 1; color: #fff7e6;
@@ -159,6 +159,11 @@ body.night-mode .big-day { text-shadow: none; }
     box-shadow: 0 0 0 1.5px var(--paper), 0 0 0 2.5px var(--red);
 }
 
+.hol-lines { display: grid; gap: 3px; justify-items: center; margin: 2px 0 4px; max-width: 100%; }
+.hol-seal.state { background: transparent; color: var(--red); box-shadow: 0 0 0 1.5px var(--red) inset; }
+.scope { font-size: .78em; font-weight: 400; color: var(--ink-soft); }
+.hdot.state { background: transparent; box-shadow: 0 0 0 1.5px var(--red) inset; }
+.hol-list .st { font-weight: 400; }
 .ornament { width: 70%; height: 10px; display: grid; place-items: center; position: relative; }
 .ornament::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid var(--gold-soft); }
 .ornament span { width: 9px; height: 9px; background: var(--red); transform: rotate(45deg); position: relative; box-shadow: 0 0 0 4px var(--paper); }
