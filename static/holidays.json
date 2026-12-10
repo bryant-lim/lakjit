@@ -1,5 +1,61 @@
 {
-  "_readme": "Extra public holidays, merged with the built-in ones (New Year, Labour Day, National Day, Malaysia Day, Christmas, Chinese New Year days 1-2). Add each year's gazetted dates here, e.g. Hari Raya, Deepavali, Wesak, Thaipusam. Format: {\"date\": \"YYYY-MM-DD\", \"zh\": \"中文名\", \"en\": \"English name\"}.",
+  "_readme": "Extra public holidays, merged with the built-in ones (New Year, Labour Day, National Day, Malaysia Day, Christmas, Chinese New Year days 1-2). Add each year's gazetted dates here, e.g. Hari Raya, Deepavali, Wesak, Thaipusam. Format: {\"date\": \"YYYY-MM-DD\", \"zh\": \"中文名\", \"en\": \"English name\"}. Scope: national holidays plus those observed in Kuala Lumpur (Federal Territory).",
   "2026": [],
-  "2027": []
+  "2027": [
+    {
+      "date": "2027-01-22",
+      "zh": "大寶森節",
+      "en": "Thaipusam"
+    },
+    {
+      "date": "2027-02-01",
+      "zh": "聯邦直轄區日",
+      "en": "Federal Territory Day"
+    },
+    {
+      "date": "2027-02-24",
+      "zh": "可蘭經降世日",
+      "en": "Nuzul Al-Quran"
+    },
+    {
+      "date": "2027-03-10",
+      "zh": "開齋節",
+      "en": "Hari Raya Aidilfitri"
+    },
+    {
+      "date": "2027-03-11",
+      "zh": "開齋節假期",
+      "en": "Hari Raya Aidilfitri Holiday"
+    },
+    {
+      "date": "2027-05-17",
+      "zh": "哈芝節",
+      "en": "Hari Raya Haji"
+    },
+    {
+      "date": "2027-05-20",
+      "zh": "衛塞節",
+      "en": "Wesak Day"
+    },
+    {
+      "date": "2027-06-06",
+      "zh": "回曆新年",
+      "en": "Awal Muharram"
+    },
+    {
+      "date": "2027-06-07",
+      "zh": "最高元首誕辰",
+      "en": "Agong's Birthday"
+    },
+    {
+      "date": "2027-08-15",
+      "zh": "穆罕默德誕辰",
+      "en": "Prophet Muhammad's Birthday"
+    },
+    {
+      "date": "2027-10-28",
+      "zh": "屠妖節",
+      "en": "Deepavali"
+    }
+  ]
 }
