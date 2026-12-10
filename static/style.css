@@ -190,10 +190,10 @@ body.night-mode .badge.ji { background: #6f6257; }
 .lucky-btn {
     min-height: 52px; width: 100%; padding: 0 16px;
     font-size: 1.2rem; font-weight: 900; letter-spacing: .1em;
-    color: var(--red-deep); background: linear-gradient(180deg, #f3d68a, #d9ac4a);
-    border: 2px solid var(--gold); border-radius: 8px; box-shadow: 0 3px 0 var(--red-deep);
+    color: var(--red-deep); background: #e6c16a;
+    border: 2px solid var(--gold); border-radius: 8px; box-shadow: none;
 }
-.lucky-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--red-deep); }
+.lucky-btn:active { background: #d9ac4a; }
 
 .page-foot { flex: none; padding: 4px 16px 18px; text-align: center; font-size: .95rem; color: var(--ink-soft); letter-spacing: .08em; }
 
