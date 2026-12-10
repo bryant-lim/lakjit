@@ -1,5 +1,9 @@
 # Changelog
 
+## 8.1 — Footer polish
+- Fixed the Chinese New Year countdown line overlapping the lucky-number button on iPhone. The big date now scales to the page height, and the footer is hidden only on very short screens.
+- Countdown number is bold red, with a zodiac animal badge for the coming year (🐐 for the Year of the Goat, 2027). The animal follows the next lunar year automatically.
+
 ## 8.0 — Vintage calendar redesign
 
 ### Fixed

@@ -44,7 +44,7 @@
             yi: '適合', ji: '小心', lucky: '點擊求幸運號碼', luckyTitle: '幸運號碼', again: '再來一次', close: '關閉',
             luckyNote: '隨機產生，僅供娛樂參考', holiday: '公假', holidayMark: '假',
             legendHol: '公假', legendLunar: '初一 / 十五', noHolidays: '本月沒有公假',
-            cny: (n) => n === 0 ? '今日農曆新年' : '距離農曆新年還有 ' + n + ' 天',
+            cny: (n) => n === 0 ? '今日農曆新年' : '距離農曆新年還有 <b class="cny-num">' + n + '</b> 天',
             reminder: (off, type) => off === 0 ? '今日是' + type + '，記得拜拜' : off === 1 ? '提醒：明天是' + type : '提醒：2天後是' + type,
             shareFail: '無法產生圖片，請再試一次。', hint: '輕觸上方文字也可以',
             ym: (y, m) => y + ' 年 ' + (m + 1) + ' 月'
@@ -56,7 +56,7 @@
             yi: 'Do', ji: 'No', lucky: 'Lucky numbers', luckyTitle: 'Lucky Numbers', again: 'Again', close: 'Close',
             luckyNote: 'Randomly generated, for fun only', holiday: 'Holiday', holidayMark: 'PH',
             legendHol: 'Public holiday', legendLunar: 'Lunar 1st / 15th', noHolidays: 'No public holidays this month',
-            cny: (n) => n === 0 ? 'Happy Chinese New Year!' : 'Chinese New Year in ' + n + ' days',
+            cny: (n) => n === 0 ? 'Happy Chinese New Year!' : 'Chinese New Year in <b class="cny-num">' + n + '</b> days',
             reminder: (off, type) => {
                 const t = type === '初一' ? 'Lunar 1st' : 'Lunar 15th';
                 return off === 0 ? 'Today is ' + t + ' — time to pray' : off === 1 ? 'Reminder: tomorrow is ' + t : 'Reminder: ' + t + ' in 2 days';
@@ -204,10 +204,14 @@
         const s = Lunar.fromYmd(year, 1, 1).getSolar();
         return new Date(s.getYear(), s.getMonth() - 1, s.getDay());
     }
-    function daysToCny(today) {
-        let t = cnyDate(today.getFullYear());
-        if (diffDays(t, today) < 0) t = cnyDate(today.getFullYear() + 1);
-        return diffDays(t, today);
+    // Days until the next lunar new year, and that year's zodiac animal
+    const ZODIAC_EMOJI = { '鼠': '🐭', '牛': '🐮', '虎': '🐯', '兔': '🐰', '龙': '🐲', '蛇': '🐍', '马': '🐴', '羊': '🐐', '猴': '🐵', '鸡': '🐔', '狗': '🐶', '猪': '🐷' };
+    function nextCny(today) {
+        let y = today.getFullYear();
+        let t = cnyDate(y);
+        if (diffDays(t, today) < 0) { y += 1; t = cnyDate(y); }
+        const animal = Lunar.fromYmd(y, 1, 1).getYearShengXiao();
+        return { days: diffDays(t, today), emoji: ZODIAC_EMOJI[animal] || '🏮' };
     }
     function lunarInfo(date) {
         const l = Lunar.fromDate(date);
@@ -288,7 +292,7 @@
             '<button type="button" class="quote' + (lang === 'en' ? ' en' : '') + '" data-lucky>' + esc(quote) + '</button>' +
             '<button type="button" class="lucky-btn" data-lucky><span aria-hidden="true">🎲</span> ' + t.lucky + '</button>' +
             '</div>' +
-            '<div class="page-foot">' + (realToday ? esc(t.cny(daysToCny(new Date()))) : '&nbsp;') + '</div>';
+            '<div class="page-foot">' + (realToday ? (function () { const c = nextCny(new Date()); return '<span class="cny-animal" aria-hidden="true">' + c.emoji + '</span><span>' + t.cny(c.days) + '</span>'; })() : '&nbsp;') + '</div>';
         return el;
     }
 

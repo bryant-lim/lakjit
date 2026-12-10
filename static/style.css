@@ -98,6 +98,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     border-radius: 6px 6px 10px 10px;
     box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 10px 22px var(--shadow), 0 2px 0 var(--gold-soft);
     overflow: hidden;
+    container: page / size;
     transform-origin: 50% 0;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
@@ -133,10 +134,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .page-body {
     flex: 1; min-height: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
-    padding: 8px 22px 6px; text-align: center;
+    padding: 8px 22px 10px; text-align: center; overflow: hidden;
 }
 .big-day {
-    font-size: clamp(5.5rem, 21dvh, 9.5rem); line-height: 1; font-weight: 900;
+    font-size: clamp(4rem, 21dvh, 9.5rem); font-size: clamp(3.6rem, 17cqh, 9.5rem); line-height: 1; font-weight: 900;
     color: var(--ink); letter-spacing: -.02em;
     text-shadow: 0 2px 0 rgba(255, 255, 255, .45);
 }
@@ -192,7 +193,16 @@ body.night-mode .badge.ji { background: #6f6257; }
 }
 .lucky-btn:active { background: #d9ac4a; }
 
-.page-foot { flex: none; padding: 4px 16px 18px; text-align: center; font-size: .95rem; color: var(--ink-soft); letter-spacing: .08em; }
+.page-foot {
+    flex: none; display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin: 0 22px; padding: 12px 0 16px; border-top: 1px dashed var(--gold-soft);
+    font-size: 1rem; color: var(--ink-soft); letter-spacing: .06em;
+}
+.cny-num { color: var(--red); font-weight: 900; font-size: 1.5em; letter-spacing: 0; padding: 0 2px; }
+.cny-animal {
+    flex: none; display: grid; place-items: center; width: 34px; height: 34px;
+    font-size: 1.3rem; line-height: 1; background: rgba(179, 38, 30, .12); border: 1.5px solid var(--red); border-radius: 50%;
+}
 
 /* ---------- Month page ---------- */
 .month-body { justify-content: flex-start; gap: 4px; padding-top: 10px; overflow-y: auto; }
@@ -272,8 +282,9 @@ body.night-mode .badge.ji { background: #6f6257; }
     .pager-btn { min-height: 48px; }
     .page-top { padding-top: 18px; }
     .lucky-btn { min-height: 46px; }
+}
+@container page (max-height: 500px) {
     .page-foot { display: none; }
-    .big-day { font-size: clamp(4.5rem, 18dvh, 9rem); }
 }
 @media (max-width: 380px) {
     .tool-btn { min-width: 56px; padding: 0 10px; }
