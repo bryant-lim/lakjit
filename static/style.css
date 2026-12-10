@@ -54,6 +54,11 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     width: min(94vw, 460px); margin: 0 auto;
     padding: calc(max(0px, env(safe-area-inset-top)) + 14px) 0 8px; /* clear the iPhone status bar / notch with room to spare */
 }
+/* Home Screen app: iOS fades/blurs content for ~30pt below the status bar, which made the top of the
+   buttons look cut off. Start the toolbar below that zone. */
+@media (display-mode: standalone) {
+    .toolbar { padding-top: calc(max(0px, env(safe-area-inset-top)) + 26px); }
+}
 .tool-group { display: flex; gap: 8px; }
 .icon-btn { width: 44px; min-width: 44px; padding: 0; display: grid; place-items: center; }
 .tool-btn {
@@ -369,7 +374,7 @@ html[lang="en"] .festive-text { font-size: .95rem; }
 .share-host .page { width: 100%; max-height: none; animation: none; transform: none; }
 
 @media (max-height: 640px) {
-    .toolbar { padding-top: 6px; gap: 6px; }
+    .toolbar { padding-top: calc(max(0px, env(safe-area-inset-top)) + 6px); gap: 6px; }
     .tool-btn { min-height: 38px; font-size: .9rem; }
     .pager-btn { min-height: 48px; }
     .page-top { padding-top: 18px; }
