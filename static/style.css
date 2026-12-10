@@ -50,16 +50,18 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 /* ---------- Toolbar ---------- */
 .toolbar {
-    display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
-    padding: max(10px, env(safe-area-inset-top)) 12px 6px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    width: min(94vw, 460px); margin: 0 auto;
+    padding: max(10px, env(safe-area-inset-top)) 0 6px;
 }
+.tool-group { display: flex; gap: 8px; }
+.icon-btn { width: 44px; min-width: 44px; padding: 0; display: grid; place-items: center; }
 .tool-btn {
     min-height: 44px; min-width: 64px; padding: 0 14px;
     font-size: 1rem; font-weight: 700; letter-spacing: .08em;
     background: var(--paper); border: 1.5px solid var(--gold); border-radius: 6px;
-    box-shadow: 0 2px 0 var(--shadow);
 }
-.tool-btn:active { transform: translateY(1px); box-shadow: none; }
+.tool-btn:active { background: var(--paper-2); }
 .tool-btn[aria-pressed="true"] { background: var(--red); color: #fff7e6; border-color: var(--red-deep); }
 
 /* ---------- Reminder ---------- */
@@ -232,9 +234,10 @@ body.night-mode .badge.ji { background: #6f6257; }
 .pager-btn {
     flex: 1; max-width: 150px; min-height: 56px; padding: 0 8px;
     font-size: 1.1rem; font-weight: 900; letter-spacing: .06em;
-    background: var(--paper); border: 2px solid var(--gold); border-radius: 8px; box-shadow: 0 3px 0 var(--shadow);
+    background: var(--paper); border: 2px solid var(--gold); border-radius: 8px;
 }
-.pager-btn:active { transform: translateY(2px); box-shadow: none; }
+.pager-btn:active { background: var(--paper-2); }
+.pager-today:active { background: var(--red-deep); }
 .pager-today { background: var(--red); color: #fff7e6; border-color: var(--red-deep); }
 .pager-today.is-here { opacity: .65; }
 
@@ -255,7 +258,7 @@ body.night-mode .badge.ji { background: #6f6257; }
     width: 22vw; max-width: 74px; aspect-ratio: 3 / 4; display: grid; place-items: center;
     font-size: clamp(2.4rem, 12vw, 3.6rem); font-weight: 900; font-variant-numeric: tabular-nums;
     color: #fff3cf; background: linear-gradient(180deg, var(--red), var(--red-deep));
-    border-radius: 8px; border: 2px solid var(--gold); box-shadow: 0 3px 0 rgba(0, 0, 0, .35);
+    border-radius: 8px; border: 2px solid var(--gold);
 }
 .digit.spin { opacity: .85; }
 .lucky-note { margin: 14px 0; font-size: .9rem; color: var(--ink-soft); }

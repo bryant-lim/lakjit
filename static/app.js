@@ -38,7 +38,7 @@
 
     const UI = {
         cn: {
-            month: '月曆', day: '日曆', lang: 'EN', night: '夜間', dayMode: '日間', share: '分享',
+            month: '月曆', day: '日曆', lang: '切換語言 / Switch to English', night: '切換夜間模式', dayMode: '切換日間模式', share: '分享',
             prev: '‹ 前一日', next: '後一日 ›', today: '回到今天',
             prevM: '‹ 上月', nextM: '下月 ›', thisMonth: '本月',
             yi: '適合', ji: '小心', lucky: '點擊求幸運號碼', luckyTitle: '幸運號碼', again: '再來一次', close: '關閉',
@@ -50,7 +50,7 @@
             ym: (y, m) => y + ' 年 ' + (m + 1) + ' 月'
         },
         en: {
-            month: 'Month', day: 'Day', lang: '中文', night: 'Night', dayMode: 'Day', share: 'Share',
+            month: 'Month', day: 'Day', lang: 'Switch to 中文', night: 'Switch to night mode', dayMode: 'Switch to day mode', share: 'Share',
             prev: '‹ Prev', next: 'Next ›', today: 'Today',
             prevM: '‹ Prev', nextM: 'Next ›', thisMonth: 'This month',
             yi: 'Do', ji: 'No', lucky: 'Lucky numbers', luckyTitle: 'Lucky Numbers', again: 'Again', close: 'Close',
@@ -394,8 +394,7 @@
         const t = T();
         $('#btn-view').textContent = m ? t.day : t.month;
         $('#btn-view').setAttribute('aria-pressed', String(m));
-        $('#btn-lang').textContent = t.lang;
-        $('#btn-theme').textContent = document.body.classList.contains('night-mode') ? t.dayMode : t.night;
+        setToolIcons();
         $('#btn-share').textContent = t.share;
         $('#btn-prev').textContent = m ? t.prevM : t.prev;
         $('#btn-next').textContent = m ? t.nextM : t.next;
@@ -529,6 +528,21 @@
     });
 
     // ---------------------------------------------------------------
+    // Toolbar icons (language / theme)
+    // ---------------------------------------------------------------
+    const ICON = {
+        globe: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/></svg>',
+        moon: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+        sun: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>'
+    };
+    function setToolIcons() {
+        const night = document.body.classList.contains('night-mode');
+        const lb = $('#btn-lang'), tb = $('#btn-theme');
+        lb.innerHTML = ICON.globe; lb.title = lb.ariaLabel = T().lang;
+        tb.innerHTML = night ? ICON.sun : ICON.moon; tb.title = tb.ariaLabel = night ? T().dayMode : T().night;
+    }
+
+    // ---------------------------------------------------------------
     // Theme & language
     // ---------------------------------------------------------------
     function isNightNow() { const h = new Date().getHours(); return h >= 20 || h < 7; }
@@ -537,7 +551,7 @@
         document.body.classList.toggle('night-mode', night);
         const meta = $('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', night ? '#1b1410' : '#7a1f1a');
-        $('#btn-theme').textContent = night ? T().dayMode : T().night;
+        setToolIcons();
     }
 
     // ---------------------------------------------------------------
