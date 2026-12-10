@@ -52,7 +52,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .toolbar {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
     width: min(94vw, 460px); margin: 0 auto;
-    padding: max(10px, env(safe-area-inset-top)) 0 6px;
+    padding: calc(max(0px, env(safe-area-inset-top)) + 14px) 0 8px; /* clear the iPhone status bar / notch with room to spare */
 }
 .tool-group { display: flex; gap: 8px; }
 .icon-btn { width: 44px; min-width: 44px; padding: 0; display: grid; place-items: center; }
@@ -300,12 +300,36 @@ html[lang="en"] .festive-text { font-size: .95rem; }
 .switch.is-on .switch-track { background: var(--red); }
 .switch.is-on .switch-knob { transform: translateX(24px); }
 .remind-status { min-height: 1.4em; margin: 10px 0; font-size: 1rem; line-height: 1.55; color: var(--ink-soft); }
+.switch.is-unavailable { opacity: .6; }
+.remind-status.warn { padding: 10px 12px; color: #5a1410; background: #fbe3d6; border-left: 5px solid var(--red); border-radius: 6px; font-weight: 700; }
+.remind-status.pulse { animation: remind-pulse .6s ease 2; }
+@keyframes remind-pulse { 50% { background: #f5b9a3; } }
 .guide { margin: 6px 0 14px; border-top: 1px dashed var(--gold); padding-top: 10px; }
 .guide summary { font-size: 1.05rem; font-weight: 700; color: var(--red); padding: 6px 0; cursor: pointer; }
 .guide h3 { font-size: 1rem; margin: 10px 0 4px; }
 .guide ol { margin: 0; padding-left: 1.4em; font-size: 1rem; line-height: 1.6; }
 .guide-ok { font-weight: 700; margin-top: 8px; }
-@media (prefers-reduced-motion: reduce) { .switch-track, .switch-knob { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .switch-track, .switch-knob { transition: none; } .remind-status.pulse { animation: none; } }
+
+/* ---------- Install button + iPhone hint ---------- */
+.install-btn {
+    display: block; width: 100%; min-height: 56px; margin-bottom: 12px; padding: 8px 14px;
+    font-size: 1.2rem; font-weight: 900; letter-spacing: .1em; color: #fff7e6;
+    background: var(--red); border: 2px solid var(--red-deep); border-radius: 8px;
+    box-shadow: 0 2px 0 var(--red-deep);
+}
+.install-btn:active { transform: translateY(1px); box-shadow: none; }
+.ioshint { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(25, 12, 6, .78); }
+.ioshint-card { width: min(88vw, 380px); padding: 20px 18px; text-align: left; background: var(--paper); border: 3px double var(--gold); border-radius: 10px; }
+.ioshint-text { font-size: 1.4rem; font-weight: 900; color: var(--red); text-align: center; margin-bottom: 10px; }
+.ioshint-steps { padding-left: 1.4em; margin-bottom: 16px; font-size: 1.15rem; line-height: 1.6; font-weight: 700; }
+.ioshint-card .pager-btn { display: block; margin: 0 auto; min-width: 160px; }
+.ioshint-arrow { position: fixed; left: 50%; font-size: 3.4rem; line-height: 1; color: #fff3cf; text-shadow: 0 2px 8px #000; animation: ioshint-bob .9s ease-in-out infinite; }
+.ioshint-arrow.bottom { bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); }
+.ioshint-arrow.bottom-left { bottom: max(14px, env(safe-area-inset-bottom)); left: 22%; }
+.ioshint-arrow.bottom-right { bottom: max(14px, env(safe-area-inset-bottom)); left: auto; right: 18px; }
+@keyframes ioshint-bob { 50% { margin-top: -10px; margin-bottom: 10px; } }
+@media (prefers-reduced-motion: reduce) { .ioshint-arrow { animation: none; } }
 
 /* ---------- New year red packet (初一–初三) ---------- */
 .packet {
