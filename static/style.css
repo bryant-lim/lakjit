@@ -102,11 +102,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
 }
-/* inner gold frame */
-.page::after {
-    content: ''; position: absolute; inset: 10px; pointer-events: none;
-    border: 1px solid var(--gold-soft); border-radius: 3px; opacity: .8;
-}
 .page.under { z-index: 1; }
 .page.flip-out { z-index: 3; animation: flipOut .6s cubic-bezier(.5, 0, .85, .4) forwards; }
 .page.flip-in { z-index: 3; animation: flipIn .6s cubic-bezier(.15, .6, .4, 1) forwards; }
@@ -270,7 +265,6 @@ body.night-mode .badge.ji { background: #6f6257; }
     display: grid; background: var(--desk);
 }
 .share-host .page { width: 100%; max-height: none; animation: none; transform: none; }
-.share-host .page::after { display: none; }
 
 @media (max-height: 640px) {
     .toolbar { padding-top: 6px; gap: 6px; }
