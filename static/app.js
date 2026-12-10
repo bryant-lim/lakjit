@@ -758,11 +758,11 @@
             sWorking: '請稍候⋯⋯',
             guide: '如何加到主畫面',
             iosTitle: 'iPhone（Safari 或 Chrome）', androidTitle: 'Android（Chrome）',
-            ios: ['用 Safari 或 Chrome 打開本頁（不要用 LINE 或 Facebook 裡面的網頁）', '點「分享」按鈕（方框加向上箭頭）。Safari 在螢幕下方，Chrome 在網址列右邊', '往下滑，點「加到主畫面」，再點「加入」', '回到手機桌面，點「曆日」圖示打開（一定要從這個圖示打開）', '點上方的鈴鐺，打開提醒'],
+            ios: ['用 Safari 或 Chrome 打開本頁（不要用 LINE 或 Facebook 裡面的網頁）', '點螢幕下方的「分享」按鈕（方框加向上箭頭；Chrome 在網址列右邊）', '往下滑，點「＋ 加到主畫面」，再點「加入」', '回到手機桌面，點「曆日」圖示打開（一定要從這個圖示打開）', '點上方的鈴鐺，打開提醒'],
             android: ['用 Chrome 打開本頁', '點右上角的「⋮」選單', '點「安裝應用程式」或「加到主畫面」', '打開後，點上方的鈴鐺，打開提醒'],
             installed: '你已經在使用主畫面版本。', close: '關閉',
             install: '📲 一鍵加到手機主畫面', iosHintTitle: '跟著做 2 步就好', iosGot: '知道了',
-            iosSteps: (chrome) => [chrome ? '點右上角網址列旁的「分享」按鈕 ⬆（方框加箭頭）' : '點下方的「分享」按鈕 ⬆（方框加箭頭）', '選「加到主畫面」，再點「加入」'],
+            iosSteps: (chrome) => [chrome ? '點螢幕下方網址列右邊的「分享」按鈕 ⬆（方框加箭頭）' : '點螢幕下方的「分享」按鈕 ⬆（方框加箭頭）', '往下滑，點「＋ 加到主畫面」，再點「加入」'],
             installed2: '✓ 已安裝，正在使用主畫面版本'
         },
         en: {
@@ -779,11 +779,11 @@
             sWorking: 'Please wait…',
             guide: 'How to add to Home Screen',
             iosTitle: 'iPhone (Safari or Chrome)', androidTitle: 'Android (Chrome)',
-            ios: ['Open this page in Safari or Chrome (not inside LINE or Facebook)', 'Tap the Share button (a square with an arrow). In Safari it is at the bottom; in Chrome it is next to the address bar', 'Scroll down, tap “Add to Home Screen”, then “Add”', 'Go to your Home Screen and open “Lakjit” from that icon (important)', 'Tap the bell at the top to turn reminders on'],
+            ios: ['Open this page in Safari or Chrome (not inside LINE or Facebook)', 'Tap the Share button (a square with an arrow) at the bottom of the screen (in Chrome, at the right end of the address bar)', 'Scroll down, tap “+ Add to Home Screen”, then “Add”', 'Go to your Home Screen and open “Lakjit” from that icon (important)', 'Tap the bell at the top to turn reminders on'],
             android: ['Open this page in Chrome', 'Tap the ⋮ menu at the top right', 'Tap “Install app” or “Add to Home screen”', 'Open it, then tap the bell at the top to turn reminders on'],
             installed: 'You are using the Home Screen version.', close: 'Close',
             install: '📲 Add to Home Screen', iosHintTitle: 'Just 2 steps', iosGot: 'Got it',
-            iosSteps: (chrome) => [chrome ? 'Tap the Share button ⬆ (square with an arrow) next to the address bar, top right' : 'Tap the Share button ⬆ (square with an arrow) at the bottom', 'Choose “Add to Home Screen”, then “Add”'],
+            iosSteps: (chrome) => [chrome ? 'Tap the Share button ⬆ (square with an arrow) at the right end of the address bar, at the bottom of the screen' : 'Tap the Share button ⬆ (square with an arrow) at the bottom of the screen', 'Scroll down, tap “+ Add to Home Screen”, then “Add”'],
             installed2: '✓ Installed. You are using the Home Screen version'
         }
     };
@@ -811,8 +811,8 @@
         $('#ioshint-steps').innerHTML = r.iosSteps(isIOSChrome).map((x) => '<li>' + esc(x) + '</li>').join('');
         $('#ioshint-close').textContent = r.iosGot;
         const a = $('#ioshint-arrow');
-        a.className = 'ioshint-arrow ' + (isIOSChrome ? 'top' : 'bottom');
-        a.textContent = isIOSChrome ? '⬆' : '⬇';
+        a.className = 'ioshint-arrow ' + (isIOSChrome ? 'bottom-right' : 'bottom');
+        a.textContent = '⬇';
         el.hidden = false;
         $('#ioshint-close').focus();
     }
