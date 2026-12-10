@@ -1,0 +1,10 @@
+{
+  "name": "lakjit",
+  "private": true,
+  "description": "Lakjit 曆日 — static site plus Netlify Functions for 初一/十五 push reminders",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0",
+    "web-push": "^3.6.7"
+  }
+}

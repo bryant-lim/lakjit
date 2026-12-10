@@ -467,6 +467,7 @@
         $('#lucky-note').textContent = t.luckyNote;
         document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
         if (!keepSheets) renderReminder();
+        renderRemind();
         history.replaceState(null, '', isCurrent && !m ? location.pathname : '#' + (m ? monthCursor.y + '-' + pad2(monthCursor.m + 1) : ymd(viewDate)));
     }
 
@@ -629,6 +630,8 @@
     const ICON = {
         globe: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9z"/></svg>',
         moon: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+        bell: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg>',
+        bellOn: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg>',
         sun: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>'
     };
     function setToolIcons() {
@@ -696,6 +699,7 @@
         lang = lang === 'cn' ? 'en' : 'cn';
         store.set('lakjit-language', lang);
         show(0);
+        syncPushLang();
     });
     $('#btn-theme').addEventListener('click', () => {
         const night = document.body.classList.contains('night-mode');
@@ -714,8 +718,9 @@
     });
 
     document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !remindEl.hidden) { closeRemind(); return; }
         if (e.key === 'Escape' && !luckyEl.hidden) { closeLucky(); return; }
-        if (!luckyEl.hidden || e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return;
+        if (!luckyEl.hidden || !remindEl.hidden || e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return;
         if (e.key === 'ArrowLeft') step(-1);
         else if (e.key === 'ArrowRight') step(1);
     });
@@ -733,6 +738,156 @@
         const dx = t.clientX - tx, dy = t.clientY - ty;
         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
     }, { passive: true });
+
+    // ---------------------------------------------------------------
+    // Push reminders (初一 / 十五, sent 2 days ahead) + install guide
+    // ---------------------------------------------------------------
+    const R = {
+        cn: {
+            btn: '提醒設定', title: '初一・十五 提醒',
+            desc: '初一、十五前2天，手機會通知你，方便提早準備拜拜用品。',
+            label: '提前2天通知我', on: '已開啟', off: '已關閉',
+            sOn: '已開啟。下次初一或十五的前2天早上8點會通知你。',
+            sOff: '提醒已關閉，不會再收到通知。',
+            sBlocked: '通知被關閉了。請到手機「設定」裡，允許曆日傳送通知，再回來開啟。',
+            sNoIos: '要收到通知，iPhone 需要先把曆日「加到主畫面」，再從主畫面的圖示打開。請照下面的步驟做。',
+            sNoSupport: '這個瀏覽器不支援通知。請改用 Chrome 或 Safari。',
+            sNoServer: '提醒功能暫時還沒有準備好，請稍後再試。',
+            sFail: '開啟失敗，請檢查網路後再試一次。',
+            sWorking: '請稍候⋯⋯',
+            guide: '如何加到主畫面',
+            iosTitle: 'iPhone（Safari）', androidTitle: 'Android（Chrome）',
+            ios: ['用 Safari 打開本頁（不要用 LINE 或 Facebook 裡面的網頁）', '點螢幕下方的「分享」按鈕（方框加向上箭頭）', '往下滑，點「加到主畫面」，再點右上角「加入」', '回到手機桌面，點「曆日」圖示打開', '點上方的鈴鐺，打開提醒'],
+            android: ['用 Chrome 打開本頁', '點右上角的「⋮」選單', '點「安裝應用程式」或「加到主畫面」', '打開後，點上方的鈴鐺，打開提醒'],
+            installed: '你已經在使用主畫面版本。', close: '關閉'
+        },
+        en: {
+            btn: 'Reminder settings', title: '初一 · 十五 Reminders',
+            desc: 'Get a notification 2 days before 初一 and 十五, so you can prepare your offerings.',
+            label: 'Notify me 2 days ahead', on: 'On', off: 'Off',
+            sOn: 'On. You will be notified at 8 AM, 2 days before the next 初一 or 十五.',
+            sOff: 'Reminders are off. No more notifications.',
+            sBlocked: 'Notifications are blocked. Allow them for Lakjit in your phone Settings, then come back and turn this on.',
+            sNoIos: 'On iPhone, add Lakjit to your Home Screen first, then open it from that icon. Follow the steps below.',
+            sNoSupport: 'This browser does not support notifications. Try Chrome or Safari.',
+            sNoServer: 'Reminders are not ready yet. Please try again later.',
+            sFail: 'Could not turn on. Check your connection and try again.',
+            sWorking: 'Please wait…',
+            guide: 'How to add to Home Screen',
+            iosTitle: 'iPhone (Safari)', androidTitle: 'Android (Chrome)',
+            ios: ['Open this page in Safari (not inside LINE or Facebook)', 'Tap the Share button at the bottom (a square with an arrow)', 'Scroll down, tap “Add to Home Screen”, then “Add”', 'Go to your Home Screen and open “Lakjit”', 'Tap the bell at the top to turn reminders on'],
+            android: ['Open this page in Chrome', 'Tap the ⋮ menu at the top right', 'Tap “Install app” or “Add to Home screen”', 'Open it, then tap the bell at the top to turn reminders on'],
+            installed: 'You are using the Home Screen version.', close: 'Close'
+        }
+    };
+    const remindEl = $('#remind');
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    let remindOn = false, remindMsg = '', remindBusy = false;
+
+    function b64ToUint8(b64) {
+        const raw = atob((b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+        return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+    }
+    async function getReg() { return navigator.serviceWorker.ready; }
+    async function sendSub(method, sub) {
+        const r = await fetch('/api/push', {
+            method, headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ subscription: sub.toJSON(), lang })
+        });
+        if (!r.ok) throw new Error('api ' + r.status);
+    }
+    async function refreshRemindState() {
+        let on = false;
+        if (pushSupported() && Notification.permission === 'granted') {
+            try { on = !!(await (await getReg()).pushManager.getSubscription()); } catch (e) { /* ignore */ }
+        }
+        remindOn = on;
+        renderRemind();
+    }
+    async function turnOn() {
+        const r = R[lang];
+        if (!pushSupported()) { remindMsg = isIOS && !isStandalone() ? r.sNoIos : r.sNoSupport; return; }
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { remindMsg = r.sBlocked; return; }
+        let key;
+        try {
+            const res = await fetch('/api/push');
+            if (!res.ok) { remindMsg = r.sNoServer; return; }
+            key = (await res.json()).key;
+        } catch (e) { remindMsg = r.sFail; return; }
+        try {
+            const reg = await getReg();
+            const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(key) });
+            await sendSub('POST', sub);
+            remindOn = true; remindMsg = r.sOn;
+        } catch (e) {
+            const reg = await getReg().catch(() => null);
+            const sub = reg && await reg.pushManager.getSubscription().catch(() => null);
+            if (sub) await sub.unsubscribe().catch(() => { });
+            remindMsg = r.sFail;
+        }
+    }
+    async function turnOff() {
+        try {
+            const sub = await (await getReg()).pushManager.getSubscription();
+            if (sub) { await sendSub('DELETE', sub).catch(() => { }); await sub.unsubscribe(); }
+        } catch (e) { /* ignore */ }
+        remindOn = false; remindMsg = R[lang].sOff;
+    }
+    function renderRemind() {
+        const r = R[lang];
+        $('#remind-title').textContent = r.title;
+        $('#remind-desc').textContent = r.desc;
+        $('#remind-switch-label').textContent = r.label + '：' + (remindOn ? r.on : r.off);
+        const sw = $('#remind-switch');
+        sw.setAttribute('aria-checked', String(remindOn));
+        sw.classList.toggle('is-on', remindOn);
+        const blocked = !pushSupported();
+        sw.disabled = remindBusy || (blocked && !isIOS);
+        $('#remind-status').textContent = remindBusy ? r.sWorking : remindMsg || (blocked ? (isIOS && !isStandalone() ? r.sNoIos : r.sNoSupport) : remindOn ? r.sOn : '');
+        $('#guide-summary').textContent = r.guide;
+        const list = (a) => '<ol>' + a.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol>';
+        $('#guide-body').innerHTML = (isStandalone() ? '<p class="guide-ok">✓ ' + esc(r.installed) + '</p>' : '') +
+            '<h3>' + esc(r.iosTitle) + '</h3>' + list(r.ios) + '<h3>' + esc(r.androidTitle) + '</h3>' + list(r.android);
+        $('#remind-close').textContent = r.close;
+        const b = $('#btn-remind');
+        b.innerHTML = remindOn ? ICON.bellOn : ICON.bell;
+        b.title = b.ariaLabel = r.btn;
+    }
+    function openRemind() {
+        lastFocus = document.activeElement;
+        remindMsg = '';
+        $('#remind-guide').open = !isStandalone() && (!pushSupported() || !remindOn);
+        remindEl.hidden = false;
+        renderRemind();
+        refreshRemindState();
+        $('#remind-switch').focus();
+    }
+    function closeRemind() {
+        remindEl.hidden = true;
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    $('#btn-remind').addEventListener('click', openRemind);
+    $('#remind-close').addEventListener('click', closeRemind);
+    remindEl.addEventListener('click', (e) => { if (e.target === remindEl) closeRemind(); });
+    $('#remind-switch').addEventListener('click', async () => {
+        if (remindBusy) return;
+        if (!pushSupported()) { remindMsg = isIOS && !isStandalone() ? R[lang].sNoIos : R[lang].sNoSupport; $('#remind-guide').open = true; renderRemind(); return; }
+        remindBusy = true; remindMsg = ''; renderRemind();
+        if (remindOn) await turnOff(); else await turnOn();
+        remindBusy = false; renderRemind();
+    });
+    // Keep the saved notification language in step with the page language
+    async function syncPushLang() {
+        if (!remindOn || !pushSupported()) return;
+        try { const sub = await (await getReg()).pushManager.getSubscription(); if (sub) await sendSub('POST', sub); } catch (e) { /* ignore */ }
+    }
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').then(refreshRemindState).catch(() => { }));
+    }
 
     // Keep "today" fresh: roll over at midnight, re-check theme and reminder
     function tick() {
