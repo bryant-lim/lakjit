@@ -1,6 +1,6 @@
 // Lakjit Service Worker — network-first so updates reach people quickly,
 // with the cache as the offline fallback.
-const CACHE_NAME = 'lakjit-v14';
+const CACHE_NAME = 'lakjit-v15';
 const PRECACHE = [
     '/', '/index.html', '/manifest.json',
     '/static/style.css', '/static/app.js',

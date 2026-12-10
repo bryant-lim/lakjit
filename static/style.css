@@ -326,6 +326,7 @@ html[lang="en"] .festive-text { font-size: .95rem; }
 .ioshint-card .pager-btn { display: block; margin: 0 auto; min-width: 160px; }
 .ioshint-arrow { position: fixed; left: 50%; font-size: 3.4rem; line-height: 1; color: #fff3cf; text-shadow: 0 2px 8px #000; animation: ioshint-bob .9s ease-in-out infinite; }
 .ioshint-arrow.bottom { bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); }
+.ioshint-arrow.bottom-left { bottom: max(14px, env(safe-area-inset-bottom)); left: 22%; }
 .ioshint-arrow.bottom-right { bottom: max(14px, env(safe-area-inset-bottom)); left: auto; right: 18px; }
 @keyframes ioshint-bob { 50% { margin-top: -10px; margin-bottom: 10px; } }
 @media (prefers-reduced-motion: reduce) { .ioshint-arrow { animation: none; } }
