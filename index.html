@@ -71,6 +71,20 @@
         </div>
     </div>
 
+    <!-- 初一–初三 red packet: shown on every load, covers the calendar until dismissed -->
+    <div id="packet" class="packet" role="dialog" aria-modal="true" aria-labelledby="packet-title" hidden>
+        <div class="packet-stage" id="packet-stage">
+            <h2 id="packet-title" class="packet-title"></h2>
+            <button type="button" class="packet-envelope" id="packet-open" aria-label="Open"><span class="packet-seal" aria-hidden="true">福</span></button>
+            <p class="packet-hint" id="packet-hint"></p>
+            <div class="packet-reveal" id="packet-reveal" hidden>
+                <div class="lucky-row" id="packet-row"></div>
+                <p class="lucky-note packet-note" id="packet-note"></p>
+                <button type="button" class="pager-btn pager-today" id="packet-done"></button>
+            </div>
+        </div>
+    </div>
+
     <script src="static/vendor/lunar.js"></script>
     <script src="static/vendor/html2canvas.min.js"></script>
     <script src="static/app.js"></script>

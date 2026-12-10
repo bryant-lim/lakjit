@@ -184,6 +184,22 @@ body.night-mode .badge.ji { background: #6f6257; }
     color: var(--red);
 }
 .quote.en { font-size: 1.25rem; letter-spacing: .01em; text-indent: 0; line-height: 1.4; font-weight: 700; font-style: italic; }
+.festive-day .big-day { font-size: clamp(3rem, 9.5dvh, 4.4rem); }
+.festive-day .page-body { gap: 2px; padding-bottom: 14px; }
+.festive-day .yiji-text { font-size: 1.05rem; }
+.festive-day .badge { height: 32px; }
+.festive-day .lucky-btn, .festive-day .ornament { display: none; }
+.festive {
+    width: 100%; padding: 12px 12px 12px; margin-top: 4px; text-align: center;
+    border-top: 1px dashed var(--gold-soft); border-bottom: 1px dashed var(--gold-soft);
+}
+.festive-title { font-size: 1rem; font-weight: 900; letter-spacing: .3em; text-indent: .3em; color: var(--ink-soft); }
+.festive-line { font-size: clamp(1.3rem, 5.6vw, 1.7rem); font-weight: 900; letter-spacing: .1em; text-indent: .1em; color: var(--red); line-height: 1.25; }
+.festive-text { margin: 8px 0 0; font-size: .92rem; line-height: 1.5; font-weight: 700; color: var(--ink); }
+.festive.newyear { background: rgba(179, 38, 30, .08); }
+html[lang="en"] .festive-title { letter-spacing: .04em; text-indent: 0; }
+html[lang="en"] .festive-line { font-size: 1.3rem; letter-spacing: 0; text-indent: 0; }
+html[lang="en"] .festive-text { font-size: .95rem; }
 .lucky-btn {
     min-height: 52px; width: 100%; padding: 0 16px;
     font-size: 1.2rem; font-weight: 900; letter-spacing: .1em;
@@ -258,6 +274,36 @@ body.night-mode .badge.ji { background: #6f6257; }
 .digit.spin { opacity: .85; }
 .lucky-note { margin: 14px 0; font-size: .9rem; color: var(--ink-soft); }
 .lucky-actions { display: flex; gap: 10px; justify-content: center; }
+
+/* ---------- New year red packet (初一–初三) ---------- */
+.packet {
+    position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px;
+    background: radial-gradient(circle at 50% 35%, var(--red) 0%, var(--red-deep) 75%);
+}
+.packet[hidden] { display: none; }
+.packet-stage { width: min(94vw, 420px); text-align: center; color: #fff3cf; }
+.packet-title { font-size: 2rem; letter-spacing: .3em; text-indent: .3em; margin-bottom: 22px; }
+.packet-envelope {
+    position: relative; width: min(58vw, 220px); aspect-ratio: 3 / 4; margin: 0 auto; display: block;
+    background: linear-gradient(180deg, #d63a2f, #a81d16); border: 3px solid var(--gold); border-radius: 12px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .45); overflow: hidden; animation: packetBob 2.2s ease-in-out infinite;
+}
+.packet-envelope::before {
+    content: ''; position: absolute; left: -10%; right: -10%; top: -38%; height: 70%;
+    background: #c22a20; border-bottom: 3px solid var(--gold); border-radius: 0 0 50% 50%;
+}
+.packet-seal {
+    position: absolute; left: 50%; top: 40%; transform: translateX(-50%); width: 30%; aspect-ratio: 1;
+    display: grid; place-items: center; font-size: 1.9rem; font-weight: 900; line-height: 1;
+    color: var(--red-deep); background: radial-gradient(circle, #f3d27a, var(--gold)); border-radius: 50%;
+}
+.packet-hint { margin-top: 20px; font-size: 1.2rem; font-weight: 700; letter-spacing: .15em; }
+@keyframes packetBob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+.packet-reveal { padding: 4px 0; }
+.packet-reveal .lucky-row { margin-bottom: 4px; }
+.packet-note { color: #f3d9a4; margin: 16px 0 18px; }
+.packet-reveal .pager-btn { padding: 0 28px; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .packet-envelope { animation: none; } }
 
 /* ---------- Share capture host (4:5) ---------- */
 .share-host {
