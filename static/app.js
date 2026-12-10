@@ -718,6 +718,7 @@
     });
 
     document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !$('#ioshint').hidden) { $('#ioshint').hidden = true; return; }
         if (e.key === 'Escape' && !remindEl.hidden) { closeRemind(); return; }
         if (e.key === 'Escape' && !luckyEl.hidden) { closeLucky(); return; }
         if (!luckyEl.hidden || !remindEl.hidden || e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return;
@@ -759,7 +760,10 @@
             iosTitle: 'iPhone（Safari 或 Chrome）', androidTitle: 'Android（Chrome）',
             ios: ['用 Safari 或 Chrome 打開本頁（不要用 LINE 或 Facebook 裡面的網頁）', '點「分享」按鈕（方框加向上箭頭）。Safari 在螢幕下方，Chrome 在網址列右邊', '往下滑，點「加到主畫面」，再點「加入」', '回到手機桌面，點「曆日」圖示打開（一定要從這個圖示打開）', '點上方的鈴鐺，打開提醒'],
             android: ['用 Chrome 打開本頁', '點右上角的「⋮」選單', '點「安裝應用程式」或「加到主畫面」', '打開後，點上方的鈴鐺，打開提醒'],
-            installed: '你已經在使用主畫面版本。', close: '關閉'
+            installed: '你已經在使用主畫面版本。', close: '關閉',
+            install: '📲 一鍵加到手機主畫面', iosHintTitle: '跟著做 2 步就好', iosGot: '知道了',
+            iosSteps: (chrome) => [chrome ? '點右上角網址列旁的「分享」按鈕 ⬆（方框加箭頭）' : '點下方的「分享」按鈕 ⬆（方框加箭頭）', '選「加到主畫面」，再點「加入」'],
+            installed2: '✓ 已安裝，正在使用主畫面版本'
         },
         en: {
             btn: 'Reminder settings', title: '初一 · 十五 Reminders',
@@ -777,13 +781,44 @@
             iosTitle: 'iPhone (Safari or Chrome)', androidTitle: 'Android (Chrome)',
             ios: ['Open this page in Safari or Chrome (not inside LINE or Facebook)', 'Tap the Share button (a square with an arrow). In Safari it is at the bottom; in Chrome it is next to the address bar', 'Scroll down, tap “Add to Home Screen”, then “Add”', 'Go to your Home Screen and open “Lakjit” from that icon (important)', 'Tap the bell at the top to turn reminders on'],
             android: ['Open this page in Chrome', 'Tap the ⋮ menu at the top right', 'Tap “Install app” or “Add to Home screen”', 'Open it, then tap the bell at the top to turn reminders on'],
-            installed: 'You are using the Home Screen version.', close: 'Close'
+            installed: 'You are using the Home Screen version.', close: 'Close',
+            install: '📲 Add to Home Screen', iosHintTitle: 'Just 2 steps', iosGot: 'Got it',
+            iosSteps: (chrome) => [chrome ? 'Tap the Share button ⬆ (square with an arrow) next to the address bar, top right' : 'Tap the Share button ⬆ (square with an arrow) at the bottom', 'Choose “Add to Home Screen”, then “Add”'],
+            installed2: '✓ Installed. You are using the Home Screen version'
         }
     };
     const remindEl = $('#remind');
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    // One-tap install: Android/desktop Chrome use beforeinstallprompt; iPhone has no API, so we point at the Share button.
+    let installEvt = null;
+    const isIOSChrome = /CriOS/i.test(navigator.userAgent);
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; renderRemind(); });
+    window.addEventListener('appinstalled', () => { installEvt = null; renderRemind(); });
+    const canInstall = () => !isStandalone() && (!!installEvt || isIOS);
+    function installApp() {
+        if (installEvt) {
+            const ev = installEvt; installEvt = null;
+            ev.prompt(); ev.userChoice.finally(renderRemind);
+            return;
+        }
+        if (isIOS) openIosHint();
+    }
+    function openIosHint() {
+        const r = R[lang], el = $('#ioshint');
+        $('#ioshint-text').textContent = r.iosHintTitle;
+        $('#ioshint-steps').innerHTML = r.iosSteps(isIOSChrome).map((x) => '<li>' + esc(x) + '</li>').join('');
+        $('#ioshint-close').textContent = r.iosGot;
+        const a = $('#ioshint-arrow');
+        a.className = 'ioshint-arrow ' + (isIOSChrome ? 'top' : 'bottom');
+        a.textContent = isIOSChrome ? '⬆' : '⬇';
+        el.hidden = false;
+        $('#ioshint-close').focus();
+    }
+    $('#install-btn').addEventListener('click', installApp);
+    $('#ioshint-close').addEventListener('click', () => { $('#ioshint').hidden = true; $('#install-btn').focus(); });
+    $('#ioshint').addEventListener('click', (e) => { if (e.target.id === 'ioshint') $('#ioshint').hidden = true; });
     let remindOn = false, remindMsg = '', remindBusy = false;
 
     function b64ToUint8(b64) {
@@ -850,9 +885,12 @@
         sw.setAttribute('aria-disabled', String(blocked));
         $('#remind-status').classList.toggle('warn', blocked || remindMsg === r.sBlocked);
         $('#remind-status').textContent = remindBusy ? r.sWorking : remindMsg || (blocked ? (isIOS && !isStandalone() ? r.sNoIos : r.sNoSupport) : remindOn ? r.sOn : '');
+        const ib = $('#install-btn');
+        ib.hidden = !canInstall();
+        ib.textContent = r.install;
         $('#guide-summary').textContent = r.guide;
         const list = (a) => '<ol>' + a.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ol>';
-        $('#guide-body').innerHTML = (isStandalone() ? '<p class="guide-ok">✓ ' + esc(r.installed) + '</p>' : '') +
+        $('#guide-body').innerHTML = (isStandalone() ? '<p class="guide-ok">' + esc(r.installed2) + '</p>' : '') +
             '<h3>' + esc(r.iosTitle) + '</h3>' + list(r.ios) + '<h3>' + esc(r.androidTitle) + '</h3>' + list(r.android);
         $('#remind-close').textContent = r.close;
         const b = $('#btn-remind');
@@ -862,7 +900,7 @@
     function openRemind() {
         lastFocus = document.activeElement;
         remindMsg = '';
-        $('#remind-guide').open = !isStandalone() && (!pushSupported() || !remindOn);
+        $('#remind-guide').open = !isStandalone() && !canInstall() && (!pushSupported() || !remindOn);
         remindEl.hidden = false;
         renderRemind();
         refreshRemindState();
