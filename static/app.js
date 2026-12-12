@@ -63,6 +63,8 @@
                 newyear: (z) => '新年快樂！' + z + '年行大運、' + z + '年大吉',
                 eve: () => '今晚除夕，回家和家人吃團圓飯吧'
             },
+            card: '早安卡', cardTitle: '早安卡', cardNext: '換一張', cardPhrase: '換一句', cardShare: '分享', cardSave: '儲存圖片',
+            cardHint: '長按圖片，可儲存或分享', cardAlt: '早安卡', cardFail: '無法產生圖片，請再試一次。',
             shareFail: '無法產生圖片，請再試一次。', hint: '輕觸上方文字也可以',
             ym: (y, m) => y + ' 年 ' + (m + 1) + ' 月'
         },
@@ -93,6 +95,8 @@
                 newyear: (z) => 'Happy Lunar New Year! Year of the ' + ZODIAC_EN[z],
                 eve: () => 'Tonight is reunion dinner — be with your family'
             },
+            card: 'Greeting', cardTitle: 'Good morning', cardNext: 'Next photo', cardPhrase: 'Next wish', cardShare: 'Share', cardSave: 'Save image',
+            cardHint: 'Press and hold the picture to save or share', cardAlt: 'Good-morning card', cardFail: 'Could not create the image. Please try again.',
             shareFail: 'Could not create the image. Please try again.', hint: '',
             ym: (y, m) => MONTH_EN[m] + ' ' + y
         }
@@ -453,6 +457,7 @@
         $('#btn-view').setAttribute('aria-pressed', String(m));
         setToolIcons();
         $('#btn-share').textContent = t.share;
+        { const cb = $('#btn-card'); cb.innerHTML = ICON.card; cb.title = t.card; cb.setAttribute('aria-label', t.card); }
         $('#btn-prev').textContent = m ? t.prevM : t.prev;
         $('#btn-next').textContent = m ? t.nextM : t.next;
         const isCurrent = m
@@ -632,6 +637,7 @@
         moon: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
         bell: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg>',
         bellOn: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg>',
+        card: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 7v3M4.6 10.6l1.8 1.8M19.4 10.6l-1.8 1.8"/></svg>',
         sun: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>'
     };
     function setToolIcons() {
@@ -977,5 +983,11 @@
             show(0);
         }).catch(() => { });
     }
+    // Small surface for static/card.js
+    window.Lakjit = {
+        ymd, addDays, diffDays, cnyDate, lunarInfo, holidayOn,
+        T: () => UI[lang],
+        cardDate: () => mode === 'day' ? viewDate : day0(new Date())
+    };
     boot();
 })();

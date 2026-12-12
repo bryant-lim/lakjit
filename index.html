@@ -39,6 +39,7 @@
         </div>
         <div class="tool-group">
             <button type="button" class="tool-btn icon-btn" id="btn-remind"></button>
+            <button type="button" class="tool-btn icon-btn" id="btn-card"></button>
             <button type="button" class="tool-btn icon-btn" id="btn-lang"></button>
             <button type="button" class="tool-btn icon-btn" id="btn-theme"></button>
         </div>
@@ -90,6 +91,25 @@
         <div class="ioshint-arrow" id="ioshint-arrow" aria-hidden="true">⬇</div>
     </div>
 
+    <!-- 早安卡: good-morning greeting card -->
+    <div id="card" class="lucky" role="dialog" aria-modal="true" aria-labelledby="card-title" hidden>
+        <div class="lucky-card card-card">
+            <h2 id="card-title"></h2>
+            <div class="card-frame"><img id="card-img" class="card-img" alt="" width="1080" height="1080"></div>
+            <p class="lucky-note card-msg" id="card-msg" role="status"></p>
+            <p class="card-hint" id="card-hint"></p>
+            <div class="card-actions">
+                <button type="button" class="pager-btn" id="card-next"></button>
+                <button type="button" class="pager-btn" id="card-phrase"></button>
+            </div>
+            <div class="card-actions">
+                <button type="button" class="pager-btn pager-today" id="card-share"></button>
+                <button type="button" class="pager-btn" id="card-save"></button>
+                <button type="button" class="pager-btn" id="card-close"></button>
+            </div>
+        </div>
+    </div>
+
     <!-- Lucky number dialog -->
     <div id="lucky" class="lucky" role="dialog" aria-modal="true" aria-labelledby="lucky-title" hidden>
         <div class="lucky-card">
@@ -120,6 +140,7 @@
     <script src="static/vendor/lunar.js"></script>
     <script src="static/vendor/html2canvas.min.js"></script>
     <script src="static/app.js"></script>
+    <script src="static/card.js"></script>
 </body>
 
 </html>

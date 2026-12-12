@@ -61,6 +61,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 }
 .tool-group { display: flex; gap: 8px; }
 .icon-btn { width: 44px; min-width: 44px; padding: 0; display: grid; place-items: center; }
+.tool-btn.icon-btn { width: 44px; min-width: 44px; padding: 0; } /* beat .tool-btn's min-width so four icons fit on a phone */
 .tool-btn {
     min-height: 44px; min-width: 64px; padding: 0 14px;
     font-size: 1rem; font-weight: 700; letter-spacing: .08em;
@@ -383,6 +384,16 @@ html[lang="en"] .festive-text { font-size: .95rem; }
 @container page (max-height: 500px) {
     .page-foot { display: none; }
 }
+/* English labels are wider: tighten them so all six toolbar buttons fit */
+html[lang="en"] .tool-btn:not(.icon-btn) { min-width: 0; padding: 0 10px; letter-spacing: 0; font-size: .95rem; }
+@media (max-width: 380px) {
+    .tool-group { gap: 5px; }
+    .tool-btn.icon-btn { width: 40px; min-width: 40px; }
+    html[lang="en"] .tool-btn:not(.icon-btn) { padding: 0 8px; font-size: .9rem; }
+}
+@media (max-width: 340px) {
+    .tool-btn.icon-btn { width: 36px; min-width: 36px; }
+}
 @media (max-width: 380px) {
     .tool-btn { min-width: 56px; padding: 0 10px; }
     .yiji-text { font-size: 1.05rem; }
@@ -396,3 +407,17 @@ html[lang="en"] .festive-text { font-size: .95rem; }
 @media (max-height: 700px) {
     .big-day { font-size: clamp(3.4rem, 11dvh, 4.8rem); }
 }
+
+/* ---------- 早安卡 ---------- */
+.card-card { width: min(94vw, 440px); max-height: 96dvh; overflow-y: auto; padding: 14px 12px 12px; }
+.card-card h2 { margin-bottom: 8px; font-size: 1.4rem; letter-spacing: .1em; }
+.card-frame { position: relative; width: min(100%, max(200px, calc(100dvh - 310px))); margin: 0 auto; aspect-ratio: 1 / 1; border-radius: 6px; overflow: hidden; background: linear-gradient(135deg, var(--paper-2), var(--desk)); }
+.card-img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+.card-img:not([src]) { visibility: hidden; }
+#card.busy .card-img { opacity: .35; transition: opacity .2s; }
+.card-msg { margin: 8px 0 0; min-height: 0; color: var(--red); }
+.card-msg:empty { display: none; }
+.card-hint { margin: 10px 0 2px; font-size: .9rem; color: var(--ink-soft); }
+.card-hint.strong { font-size: 1.05rem; font-weight: 700; color: var(--red); }
+.card-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.card-actions .pager-btn { min-height: 46px; letter-spacing: 0; font-size: .98rem; flex: 1 1 auto; min-width: 0; padding-left: 10px; padding-right: 10px; white-space: nowrap; }

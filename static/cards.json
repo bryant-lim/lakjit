@@ -1,0 +1,289 @@
+{
+ "_readme": "zone = [top,bottom] fraction of the square where the text sits; ink light = cream text with dark outline, dark = deep-red text with light outline; band = strength of a soft dark fade behind the text; season cny = only shown 14 days before 除夕 until 元宵; tags pick pictures for festival days.",
+ "cards": [
+  {
+   "id": "house-terrace",
+   "file": "house-terrace.webp",
+   "theme": "house",
+   "tags": [
+    "home",
+    "reunion"
+   ],
+   "zone": [
+    0.05,
+    0.36
+   ],
+   "ink": "light",
+   "band": 0
+  },
+  {
+   "id": "house-kampung",
+   "file": "house-kampung.webp",
+   "theme": "house",
+   "tags": [
+    "home",
+    "reunion"
+   ],
+   "zone": [
+    0.73,
+    0.93
+   ],
+   "ink": "light",
+   "band": 0.4
+  },
+  {
+   "id": "house-courtyard",
+   "file": "house-courtyard.webp",
+   "theme": "house",
+   "tags": [
+    "home",
+    "reunion",
+    "lantern",
+    "cny"
+   ],
+   "zone": [
+    0.68,
+    0.92
+   ],
+   "ink": "dark",
+   "band": 0
+  },
+  {
+   "id": "house-shophouse",
+   "file": "house-shophouse.webp",
+   "theme": "house",
+   "tags": [
+    "home",
+    "reunion",
+    "lantern",
+    "cny"
+   ],
+   "zone": [
+    0.04,
+    0.34
+   ],
+   "ink": "dark",
+   "band": 0
+  },
+  {
+   "id": "scenery-pagoda",
+   "file": "scenery-pagoda.webp",
+   "theme": "scenery",
+   "tags": [
+    "moon"
+   ],
+   "zone": [
+    0.04,
+    0.34
+   ],
+   "ink": "dark",
+   "band": 0
+  },
+  {
+   "id": "scenery-pavilion",
+   "file": "scenery-pavilion.webp",
+   "theme": "scenery",
+   "tags": [
+    "moon"
+   ],
+   "zone": [
+    0.73,
+    0.93
+   ],
+   "ink": "light",
+   "band": 0.35
+  },
+  {
+   "id": "flower-orchid",
+   "file": "flower-orchid.webp",
+   "theme": "flower",
+   "tags": [],
+   "zone": [
+    0.05,
+    0.37
+   ],
+   "ink": "light",
+   "band": 0.25
+  },
+  {
+   "id": "flower-plum",
+   "file": "flower-plum.webp",
+   "theme": "flower",
+   "tags": [
+    "cny",
+    "lantern"
+   ],
+   "zone": [
+    0.72,
+    0.93
+   ],
+   "ink": "light",
+   "band": 0.35,
+   "season": "cny"
+  },
+  {
+   "id": "flower-chrysanthemum",
+   "file": "flower-chrysanthemum.webp",
+   "theme": "flower",
+   "tags": [
+    "chrysanthemum"
+   ],
+   "zone": [
+    0.04,
+    0.34
+   ],
+   "ink": "light",
+   "band": 0.35
+  },
+  {
+   "id": "flower-peony",
+   "file": "flower-peony.webp",
+   "theme": "flower",
+   "tags": [
+    "cny"
+   ],
+   "zone": [
+    0.73,
+    0.93
+   ],
+   "ink": "light",
+   "band": 0.25
+  },
+  {
+   "id": "flower-lotus",
+   "file": "flower-lotus.webp",
+   "theme": "flower",
+   "tags": [
+    "lotus"
+   ],
+   "zone": [
+    0.05,
+    0.38
+   ],
+   "ink": "dark",
+   "band": 0
+  },
+  {
+   "id": "flower-sunflower",
+   "file": "flower-sunflower.webp",
+   "theme": "flower",
+   "tags": [],
+   "zone": [
+    0.04,
+    0.34
+   ],
+   "ink": "light",
+   "band": 0
+  },
+  {
+   "id": "flower-vase",
+   "file": "flower-vase.webp",
+   "theme": "flower",
+   "tags": [],
+   "zone": [
+    0.02,
+    0.27
+   ],
+   "ink": "dark",
+   "band": 0
+  },
+  {
+   "id": "flower-cherry",
+   "file": "flower-cherry.webp",
+   "theme": "flower",
+   "tags": [],
+   "zone": [
+    0.68,
+    0.93
+   ],
+   "ink": "dark",
+   "band": 0
+  },
+  {
+   "id": "wealth-koi",
+   "file": "wealth-koi.webp",
+   "theme": "wealth",
+   "tags": [
+    "cny"
+   ],
+   "zone": [
+    0.04,
+    0.36
+   ],
+   "ink": "light",
+   "band": 0.35
+  },
+  {
+   "id": "wealth-coins",
+   "file": "wealth-coins.webp",
+   "theme": "wealth",
+   "tags": [
+    "cny"
+   ],
+   "zone": [
+    0.02,
+    0.27
+   ],
+   "ink": "light",
+   "band": 0.2
+  },
+  {
+   "id": "wealth-bowl",
+   "file": "wealth-bowl.webp",
+   "theme": "wealth",
+   "tags": [
+    "cny"
+   ],
+   "zone": [
+    0.02,
+    0.33
+   ],
+   "ink": "dark",
+   "band": 0
+  },
+  {
+   "id": "wealth-mandarin",
+   "file": "wealth-mandarin.webp",
+   "theme": "wealth",
+   "tags": [
+    "cny"
+   ],
+   "zone": [
+    0.02,
+    0.27
+   ],
+   "ink": "light",
+   "band": 0,
+   "season": "cny"
+  },
+  {
+   "id": "wealth-tree",
+   "file": "wealth-tree.webp",
+   "theme": "wealth",
+   "tags": [
+    "cny"
+   ],
+   "zone": [
+    0.02,
+    0.27
+   ],
+   "ink": "light",
+   "band": 0.35
+  },
+  {
+   "id": "wealth-envelope",
+   "file": "wealth-envelope.webp",
+   "theme": "wealth",
+   "tags": [
+    "cny"
+   ],
+   "zone": [
+    0.02,
+    0.3
+   ],
+   "ink": "light",
+   "band": 0,
+   "season": "cny"
+  }
+ ]
+}

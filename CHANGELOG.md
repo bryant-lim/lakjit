@@ -1,5 +1,16 @@
 # Changelog
 
+## 9.1 — 早安卡 (good-morning card)
+- New sunrise button in the top bar opens a good-morning card: one of 20 photos (flowers, houses, wealth) with `早安` and a blessing on top, sized 1080×1080 for WhatsApp and WeChat.
+- Picked from the date, so everyone sees the same card on the same day. `換一張` shows the next photo, `換一句` the next blessing. It follows the day you are viewing, so you can check any date.
+- Festival days get their own wish and matching photos: 除夕 闔家團圓, 春節 新年快樂 / 恭喜發財 / 大吉大利, 天公誕 天公賜福, 元宵 元宵節快樂, 端午 端午安康, 衛塞節 衛塞節快樂 (read from `holidays.json`), 中秋 中秋節快樂 / 花好月圓, 重陽 重陽安康, 冬至 冬至快樂. Other 初一 / 十五 days say 初一吉祥 / 十五平安. All dates are computed from the lunar calendar.
+- 清明 and 中元 never get a festival greeting: only calm wishes (no 快樂, no 吉祥) and no lanterns or coins. 春暖花開 and the red-envelope / mandarin / plum photos only appear from 14 days before 除夕 to 元宵.
+- Wishes only appear on photos of the matching theme (a wealth wish never sits on a flower photo).
+- 分享 opens the phone's share sheet with the picture. In WeChat, which has no share sheet for pictures, the card shows a press-and-hold hint instead.
+- The card is drawn in the browser with a 25 KB self-hosted subset of Noto Serif TC Black (SIL OFL). Photos load only when needed and are cached after the first view.
+- Top bar: the four icon buttons are now 44 px wide so six buttons fit on a 360 px phone, in English too.
+- Only Traditional Chinese is drawn. Simplified versions of every wish are stored in `static/greetings.json` for later; they need a Simplified font subset first.
+
 ## 9.0 — Installable app with push reminders
 - 🔔 button opens a reminder dialog with a big on/off switch. When on, the phone gets a notification at 8 AM, 2 days before every 初一 and 十五.
 - Plain 加到主畫面 install guide (iPhone Safari and Android Chrome) inside the dialog. iPhone only allows web push after the site is added to the Home Screen.
