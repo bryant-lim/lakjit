@@ -45,7 +45,7 @@
             prevM: '‹ 上月', nextM: '下月 ›', thisMonth: '本月',
             yi: '適合', ji: '小心', lucky: '點擊求幸運號碼', luckyTitle: '幸運號碼', again: '再來一次', close: '關閉',
             luckyNote: '隨機產生，僅供娛樂參考', holiday: '公假', holidayMark: '假',
-            legendHol: '公假', legendLunar: '初一 / 十五', noHolidays: '本月沒有公假',
+            legendHol: '公假', legendLunar: '初一 / 十五', legendTerm: '冬至', termMark: '節', noHolidays: '本月沒有公假',
             cny: (n) => n === 0 ? '今日農曆新年' : '距離農曆新年還有 <b class="cny-num">' + n + '</b> 天',
             reminder: (off, type) => off === 0 ? '今日是' + type + '，記得拜拜' : off === 1 ? '提醒：明天是' + type : '提醒：2天後是' + type,
             packet: { title: '新年快樂', hint: '點擊拆紅包', note: '兩組幸運號碼，隨機產生，僅供娛樂參考', done: '收下紅包' },
@@ -72,7 +72,7 @@
             prevM: '‹ Prev', nextM: 'Next ›', thisMonth: 'This month',
             yi: 'Do', ji: 'No', lucky: 'Lucky numbers', luckyTitle: 'Lucky Numbers', again: 'Again', close: 'Close',
             luckyNote: 'Randomly generated, for fun only', holiday: 'Holiday', holidayMark: 'PH',
-            legendHol: 'Public holiday', legendLunar: 'Lunar 1st / 15th', noHolidays: 'No public holidays this month',
+            legendHol: 'Public holiday', legendLunar: 'Lunar 1st / 15th', legendTerm: 'Winter Solstice', termMark: '節', noHolidays: 'No public holidays this month',
             cny: (n) => n === 0 ? 'Happy Chinese New Year!' : 'Chinese New Year in <b class="cny-num">' + n + '</b> days',
             reminder: (off, type) => {
                 const t = type === '農曆新年初一' ? 'Lunar New Year' : type === '初一' ? 'Lunar 1st' : 'Lunar 15th';
@@ -229,6 +229,14 @@
     const holHtml = (h) => { const l = holLabel(h); return esc(l.name) + (l.scope ? ' <small class="scope">' + esc(l.scope) + '</small>' : ''); };
     const holText = (h) => { const l = holLabel(h); return l.name + (l.scope ? ' ' + l.scope : ''); };
 
+    // Solar terms worth marking. Computed from the lunar library, so no yearly list to maintain.
+    // To mark another term, add it here (the key is the Chinese name the library returns).
+    const TERMS = { '冬至': { cn: '冬至', en: 'Winter Solstice' } };
+    function termOn(date) {
+        const k = Lunar.fromDate(date).getJieQi();
+        return TERMS[k] ? { key: k, label: TERMS[k][lang] } : null;
+    }
+
     // ---------------------------------------------------------------
     // Lunar helpers
     // ---------------------------------------------------------------
@@ -302,6 +310,7 @@
         const info = lunarInfo(date);
         const l = info.l;
         const hols = holidayOn(date);
+        const term = termOn(date);
         const natl = hols.some(isNational);
         const yi = trad(l.getDayYi()).join('、');
         const ji = trad(l.getDayJi()).join('、');
@@ -327,7 +336,7 @@
             : info.monthName + info.dayName;
 
         const el = document.createElement('article');
-        el.className = 'page day-page' + (hols.length ? ' is-holiday' : '') + (info.special ? ' is-lunar-mark' : '') + (fest ? ' festive-day' : '');
+        el.className = 'page day-page' + (hols.length ? ' is-holiday' : '') + (term ? ' is-term' : '') + (info.special ? ' is-lunar-mark' : '') + (fest ? ' festive-day' : '');
         el.dataset.date = ymd(date);
         el.innerHTML =
             '<div class="page-top">' + holes() +
@@ -336,7 +345,8 @@
             '<div class="big-day' + (date.getDay() === 0 || natl ? ' red' : '') + '">' + pad2(date.getDate()) + '</div>' +
             '<div class="weekday-row"><span>' + WEEK[lang][date.getDay()] + '</span><span class="dot-sep">·</span>' +
             '<span class="lunar-text' + (info.special ? ' mark' : '') + '">' + esc(lunarText) + '</span></div>' +
-            (hols.length ? '<div class="hol-lines">' + hols.map((h) => '<div class="hol-line"><span class="hol-seal' + (isNational(h) ? '' : ' state') + '">' + t.holidayMark + '</span><span>' + holHtml(h) + '</span></div>').join('') + '</div>' : '') +
+            (hols.length || term ? '<div class="hol-lines">' + hols.map((h) => '<div class="hol-line"><span class="hol-seal' + (isNational(h) ? '' : ' state') + '">' + t.holidayMark + '</span><span>' + holHtml(h) + '</span></div>').join('') +
+                (term ? '<div class="hol-line term-line"><span class="hol-seal term">' + t.termMark + '</span><span>' + esc(term.label) + '</span></div>' : '') + '</div>' : '') +
             '<div class="ornament" aria-hidden="true"><span></span></div>' +
             '<div class="yiji">' +
             '<div class="yiji-row"><span class="badge yi">' + t.yi + '</span><span class="yiji-text">' + esc(yi) + '</span></div>' +
@@ -369,22 +379,27 @@
             const date = new Date(y, m, d);
             const info = lunarInfo(date);
             const hols = holidayOn(date);
+            const term = termOn(date);
             const cls = ['cell'];
             if (date.getDay() === 0 || hols.some(isNational)) cls.push('red');
             if (hols.length) cls.push('hol');
             if (info.special) cls.push('lmark');
+            if (term) cls.push('term');
             if (diffDays(date, today) === 0) cls.push('today');
             if (ymd(date) === ymd(viewDate)) cls.push('sel');
-            const lunarLabel = info.dayNum === 1 ? (lang === 'en' ? 'L' + Math.abs(info.monthNum) + '/1' : info.monthName) : (lang === 'en' ? 'L' + info.dayNum : info.dayName);
+            let lunarLabel = info.dayNum === 1 ? (lang === 'en' ? 'L' + Math.abs(info.monthNum) + '/1' : info.monthName) : (lang === 'en' ? 'L' + info.dayNum : info.dayName);
+            if (term && lang !== 'en' && !info.special) lunarLabel = term.label; // the day's own name instead of its lunar date
             cells += '<button type="button" class="' + cls.join(' ') + '" data-date="' + ymd(date) + '"' +
-                ' aria-label="' + ymd(date) + (hols.length ? ' ' + esc(hols.map(holText).join('; ')) : '') + '">' +
+                ' aria-label="' + ymd(date) + (hols.length ? ' ' + esc(hols.map(holText).join('; ')) : '') + (term ? ' ' + esc(term.label) : '') + '">' +
                 '<span class="g">' + d + '</span><span class="lu">' + esc(lunarLabel) + '</span>' +
-                (hols.length ? '<i class="hdot' + (hols.some(isNational) ? '' : ' state') + '" aria-hidden="true"></i>' : '') + '</button>';
+                (hols.length ? '<i class="hdot' + (hols.some(isNational) ? '' : ' state') + '" aria-hidden="true"></i>' : '') +
+                (term ? '<i class="tdot" aria-hidden="true"></i>' : '') + '</button>';
             hols.forEach((h) => listed.push({ d, html: holHtml(h), state: !isNational(h) }));
+            if (term) listed.push({ d, html: esc(term.label), term: true });
         }
         const wk = WEEK_SHORT[lang].map((w, i) => '<span class="' + (i === 0 ? 'red' : '') + '">' + w + '</span>').join('');
         const list = listed.length
-            ? listed.map((h) => '<li class="' + (h.state ? 'st' : '') + '"><b>' + h.d + '</b> ' + h.html + '</li>').join('')
+            ? listed.map((h) => '<li class="' + (h.state ? 'st' : h.term ? 'tm' : '') + '"><b>' + h.d + '</b> ' + h.html + '</li>').join('')
             : '<li class="none">' + t.noHolidays + '</li>';
 
         const el = document.createElement('article');
@@ -396,7 +411,7 @@
             '<div class="page-body month-body">' +
             '<div class="weekrow">' + wk + '</div>' +
             '<div class="grid">' + cells + '</div>' +
-            '<div class="legend"><span><i class="hdot"></i>' + t.legendHol + '</span><span><i class="lsq"></i>' + t.legendLunar + '</span></div>' +
+            '<div class="legend"><span><i class="hdot"></i>' + t.legendHol + '</span><span><i class="lsq"></i>' + t.legendLunar + '</span><span><i class="tdot"></i>' + t.legendTerm + '</span></div>' +
             '<ul class="hol-list">' + list + '</ul>' +
             '</div>';
         return el;

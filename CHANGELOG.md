@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — 冬至 mark
+- 冬至 (Winter Solstice) is now marked: a gold 節 seal and its name on the day page, a gold diamond and the name in place of the lunar date in the month view, and a line in the month's list and legend. Computed from the lunar calendar, so every year is right (2026-12-22, 2027-12-22, 2028-12-21).
+- Gold rather than red, so it is not mistaken for a public holiday. To mark another solar term, add it to `TERMS` in `static/app.js`.
+
 ## 9.0 — Installable app with push reminders
 - 🔔 button opens a reminder dialog with a big on/off switch. When on, the phone gets a notification at 8 AM, 2 days before every 初一 and 十五.
 - Plain 加到主畫面 install guide (iPhone Safari and Android Chrome) inside the dialog. iPhone only allows web push after the site is added to the Home Screen.
