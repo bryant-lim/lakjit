@@ -104,14 +104,15 @@
     // ---------------------------------------------------------------
     const imgCache = {};
     function loadImage(file) {
-        if (!imgCache[file]) {
-            imgCache[file] = new Promise((resolve, reject) => {
-                const im = new Image();
-                im.onload = () => resolve(im);
-                im.onerror = () => { delete imgCache[file]; reject(new Error('image ' + file)); };
-                im.src = 'static/cards/' + file;
-            });
-        }
+        // Keep only the last 3 decoded pictures (~4 MB each in memory): "換一張" can be tapped 20 times.
+        if (imgCache[file]) { const hit = imgCache[file]; delete imgCache[file]; imgCache[file] = hit; return hit; }
+        while (Object.keys(imgCache).length >= 3) delete imgCache[Object.keys(imgCache)[0]];
+        imgCache[file] = new Promise((resolve, reject) => {
+            const im = new Image();
+            im.onload = () => resolve(im);
+            im.onerror = () => { delete imgCache[file]; reject(new Error('image ' + file)); };
+            im.src = 'static/cards/' + file;
+        });
         return imgCache[file];
     }
     const FONT = (px) => '900 ' + px + 'px ' + (fontOk ? '"LakjitCard", ' : '') + '"Noto Serif TC", "Songti TC", serif';
@@ -209,7 +210,9 @@
             blob = out;
             if (blobUrl) URL.revokeObjectURL(blobUrl);
             blobUrl = URL.createObjectURL(out);
-            imgEl.src = blobUrl;
+            // WeChat's long-press "save image" is more reliable with a data: address than a blob: one
+            imgEl.src = isWeChat ? await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(out); }) : blobUrl;
+            if (my !== token) return;
             bPhrase.hidden = pool.length < 2;
             bShare.disabled = bSave.disabled = false;
         } catch (e) {

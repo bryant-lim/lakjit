@@ -727,7 +727,7 @@
         if (e.key === 'Escape' && !$('#ioshint').hidden) { $('#ioshint').hidden = true; return; }
         if (e.key === 'Escape' && !remindEl.hidden) { closeRemind(); return; }
         if (e.key === 'Escape' && !luckyEl.hidden) { closeLucky(); return; }
-        if (!luckyEl.hidden || !remindEl.hidden || e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return;
+        if (!luckyEl.hidden || !remindEl.hidden || !$('#card').hidden || e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return;
         if (e.key === 'ArrowLeft') step(-1);
         else if (e.key === 'ArrowRight') step(1);
     });
