@@ -47,7 +47,9 @@
             luckyNote: '隨機產生，僅供娛樂參考', holiday: '公假', holidayMark: '假',
             legendHol: '公假', legendLunar: '初一 / 十五', legendTerm: '冬至', termMark: '節', noHolidays: '本月沒有公假',
             cny: (n) => n === 0 ? '今日農曆新年' : '距離農曆新年還有 <b class="cny-num">' + n + '</b> 天',
-            reminder: (off, type) => off === 0 ? '今日是' + type + '，記得拜拜' : off === 1 ? '提醒：明天是' + type : '提醒：2天後是' + type,
+            reminder: (off, type) => off === 0 ? '今日是' + type + (type === '冬至' ? '' : '，記得拜拜') : off === 1 ? '提醒：明天是' + type : '提醒：2天後是' + type,
+            reminderWhen: (off, type) => off === 0 ? '今日是' + type : off === 1 ? '明天是' + type : '2天後是' + type,
+            reminderBoth: (parts) => '提醒：' + parts.join('；'),
             packet: { title: '新年快樂', hint: '點擊拆紅包', note: '兩組幸運號碼，隨機產生，僅供娛樂參考', done: '收下紅包' },
             festive: {
                 newyear: (z) => ({
@@ -77,9 +79,14 @@
             legendHol: 'Public holiday', legendLunar: 'Lunar 1st / 15th', legendTerm: 'Winter Solstice', termMark: '節', noHolidays: 'No public holidays this month',
             cny: (n) => n === 0 ? 'Happy Chinese New Year!' : 'Chinese New Year in <b class="cny-num">' + n + '</b> days',
             reminder: (off, type) => {
-                const t = type === '農曆新年初一' ? 'Lunar New Year' : type === '初一' ? 'Lunar 1st' : 'Lunar 15th';
-                return off === 0 ? 'Today is ' + t + ' — time to pray' : off === 1 ? 'Reminder: tomorrow is ' + t : 'Reminder: ' + t + ' in 2 days';
+                const t = type === '農曆新年初一' ? 'Lunar New Year' : type === '冬至' ? 'Winter Solstice' : type === '初一' ? 'Lunar 1st' : 'Lunar 15th';
+                return off === 0 ? 'Today is ' + t + (type === '冬至' ? '' : ' — time to pray') : off === 1 ? 'Reminder: tomorrow is ' + t : 'Reminder: ' + t + ' in 2 days';
             },
+            reminderWhen: (off, type) => {
+                const t = type === '冬至' ? 'Winter Solstice' : type === '十五' ? 'Lunar 15th' : type === '農曆新年初一' ? 'Lunar New Year' : 'Lunar 1st';
+                return off === 0 ? 'today is ' + t : off === 1 ? 'tomorrow is ' + t : t + ' in 2 days';
+            },
+            reminderBoth: (parts) => 'Reminder: ' + parts.join('; '),
             packet: { title: 'Happy New Year', hint: 'Tap to open', note: 'Two lucky numbers, random, for fun only', done: 'Collect' },
             festive: {
                 newyear: (z) => ({
@@ -285,6 +292,15 @@
             const d = addDays(from, i);
             const info = lunarInfo(d);
             if (info.special) return { offset: i, date: d, type: info.special === '初一' ? '初一' : '十五' };
+        }
+        return null;
+    }
+    // Next marked solar term (冬至) within the next 2 days (including today). Shown alongside 初一 / 十五,
+    // because the two can fall on neighbouring days (in 2026: 冬至 on the 22nd, 十五 on the 23rd).
+    function upcomingTerm(from) {
+        for (let i = 0; i <= 2; i++) {
+            const d = addDays(from, i), term = termOn(d);
+            if (term) return { offset: i, date: d, key: term.key };
         }
         return null;
     }
@@ -632,11 +648,19 @@
             return;
         }
         const mark = upcomingLunarMark(now);
-        if (!mark) { box.hidden = true; reminderKey = ''; return; }
-        reminderKey = 'lakjit-reminder-' + ymd(mark.date) + '-' + mark.offset;
+        const term = upcomingTerm(now);
+        if (!mark && !term) { box.hidden = true; reminderKey = ''; return; }
+        const markType = mark ? (mark.type === '十五' ? '十五' : Lunar.fromDate(mark.date).getMonth() === 1 ? '農曆新年初一' : '初一') : '';
+        const keys = [];
+        if (mark) keys.push(ymd(mark.date) + '-' + mark.offset);
+        if (term) keys.push(ymd(term.date) + '-' + term.offset);
+        reminderKey = 'lakjit-reminder-' + keys.join('+');
         if (store.get(reminderKey, '')) { box.hidden = true; return; }
-        $('#reminder-text').textContent = T().reminder(mark.offset, mark.type === '十五' ? '十五' : Lunar.fromDate(mark.date).getMonth() === 1 ? '農曆新年初一' : '初一');
-        box.classList.toggle('today', mark.offset === 0);
+        const t = T();
+        $('#reminder-text').textContent = mark && term
+            ? t.reminderBoth([{ o: term.offset, x: t.reminderWhen(term.offset, term.key) }, { o: mark.offset, x: t.reminderWhen(mark.offset, markType) }].sort((a, b) => a.o - b.o).map((i) => i.x))
+            : mark ? t.reminder(mark.offset, markType) : t.reminder(term.offset, term.key);
+        box.classList.toggle('today', (mark && mark.offset === 0) || (term && term.offset === 0));
         box.hidden = false;
     }
     $('#reminder-close').addEventListener('click', () => {
