@@ -481,12 +481,29 @@
         afterRender(true);
     }
 
+    // Event days add rows (holiday seals, solar term, festive text). On short screens such as
+    // iPhone Chrome with its bottom bars, the content can overflow and clip the lucky button,
+    // so step through tighter layouts until it all fits.
+    function fitSheets() {
+        stage.querySelectorAll('.page').forEach((pg) => {
+            const body = pg.querySelector('.page-body');
+            if (!body) return;
+            pg.classList.remove('tight', 'tighter');
+            const over = () => body.scrollHeight - body.clientHeight > 1;
+            if (over()) { pg.classList.add('tight'); if (over()) pg.classList.add('tighter'); }
+        });
+    }
+    let fitTimer = 0;
+    window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitSheets, 120); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSheets);
+
     function afterRender(keepSheets) {
         const m = mode === 'month';
         const t = T();
         $('#btn-view').textContent = m ? t.day : t.month;
         $('#btn-view').setAttribute('aria-pressed', String(m));
         setToolIcons();
+        fitSheets();
         $('#btn-share').textContent = t.share;
         { const cb = $('#btn-card'); cb.innerHTML = ICON.card; cb.title = t.card; cb.setAttribute('aria-label', t.card); }
         $('#btn-prev').textContent = m ? t.prevM : t.prev;
@@ -803,11 +820,11 @@
             sWorking: '請稍候⋯⋯',
             guide: '如何加到主畫面',
             iosTitle: 'iPhone（Safari 或 Chrome）', androidTitle: 'Android（Chrome）',
-            ios: ['用 Safari 或 Chrome 打開本頁（不要用 LINE 或 Facebook 裡面的網頁）', 'Safari：點下方網址列左邊的「≡」，再點「分享」（舊版：直接點下方的「分享」⬆ 按鈕）。Chrome：點下方網址列右邊的「分享」⬆ 按鈕', '往下滑，點「＋ 加到主畫面」，再點「加入」', '回到手機桌面，點「曆日」圖示打開（一定要從這個圖示打開）', '點上方的鈴鐺，打開提醒'],
+            ios: ['用 Safari 或 Chrome 打開本頁（不要用 LINE 或 Facebook 裡面的網頁）', 'Safari：點下方網址列左邊的「≡」，再點「分享」（舊版：直接點下方的「分享」⬆ 按鈕）。Chrome：點下方網址列最左邊的「分享」⬆ 按鈕（新版 Chrome 的位置；舊版在最右邊）', '往下滑，點「＋ 加到主畫面」，再點「加入」', '回到手機桌面，點「曆日」圖示打開（一定要從這個圖示打開）', '點上方的鈴鐺，打開提醒'],
             android: ['用 Chrome 打開本頁', '點右上角的「⋮」選單', '點「安裝應用程式」或「加到主畫面」', '打開後，點上方的鈴鐺，打開提醒'],
             installed: '你已經在使用主畫面版本。', close: '關閉',
             install: '📲 一鍵加到手機主畫面', iosHintTitle: '跟著做就好', iosGot: '知道了',
-            iosSteps: (chrome) => chrome ? ['點螢幕下方網址列右邊的「分享」按鈕 ⬆（方框加箭頭）', '往下滑，點「＋ 加到主畫面」，再點「加入」'] : ['點螢幕下方網址列左邊的「≡」按鈕', '點「分享」', '往下滑，點「＋ 加到主畫面」，再點「加入」（舊版 Safari：直接點下方的「分享」⬆ 按鈕）'],
+            iosSteps: (chrome) => chrome ? ['點螢幕下方網址列最左邊的「分享」按鈕 ⬆（方框加箭頭）。找不到的話，看一下網址列最右邊', '往下滑，點「＋ 加到主畫面」，再點「加入」'] : ['點螢幕下方網址列左邊的「≡」按鈕', '點「分享」', '往下滑，點「＋ 加到主畫面」，再點「加入」（舊版 Safari：直接點下方的「分享」⬆ 按鈕）'],
             installed2: '✓ 已安裝，正在使用主畫面版本'
         },
         en: {
@@ -824,11 +841,11 @@
             sWorking: 'Please wait…',
             guide: 'How to add to Home Screen',
             iosTitle: 'iPhone (Safari or Chrome)', androidTitle: 'Android (Chrome)',
-            ios: ['Open this page in Safari or Chrome (not inside LINE or Facebook)', 'Safari: tap “≡” at the left end of the bottom address bar, then “Share” (older: the Share ⬆ button at the bottom). Chrome: tap the Share ⬆ button at the right end of the address bar', 'Scroll down, tap “+ Add to Home Screen”, then “Add”', 'Go to your Home Screen and open “Lakjit” from that icon (important)', 'Tap the bell at the top to turn reminders on'],
+            ios: ['Open this page in Safari or Chrome (not inside LINE or Facebook)', 'Safari: tap “≡” at the left end of the bottom address bar, then “Share” (older: the Share ⬆ button at the bottom). Chrome: tap the Share ⬆ button at the left end of the address bar (newer Chrome; older versions put it at the right end)', 'Scroll down, tap “+ Add to Home Screen”, then “Add”', 'Go to your Home Screen and open “Lakjit” from that icon (important)', 'Tap the bell at the top to turn reminders on'],
             android: ['Open this page in Chrome', 'Tap the ⋮ menu at the top right', 'Tap “Install app” or “Add to Home screen”', 'Open it, then tap the bell at the top to turn reminders on'],
             installed: 'You are using the Home Screen version.', close: 'Close',
             install: '📲 Add to Home Screen', iosHintTitle: 'Just follow along', iosGot: 'Got it',
-            iosSteps: (chrome) => chrome ? ['Tap the Share button ⬆ (square with an arrow) at the right end of the address bar, at the bottom of the screen', 'Scroll down, tap “+ Add to Home Screen”, then “Add”'] : ['Tap the “≡” button at the left end of the address bar at the bottom', 'Tap “Share”', 'Scroll down, tap “+ Add to Home Screen”, then “Add” (older Safari: tap the Share ⬆ button at the bottom instead)'],
+            iosSteps: (chrome) => chrome ? ['Tap the Share button ⬆ (square with an arrow) at the left end of the address bar, at the bottom of the screen. If you can’t see it, look at the right end of the bar', 'Scroll down, tap “+ Add to Home Screen”, then “Add”'] : ['Tap the “≡” button at the left end of the address bar at the bottom', 'Tap “Share”', 'Scroll down, tap “+ Add to Home Screen”, then “Add” (older Safari: tap the Share ⬆ button at the bottom instead)'],
             installed2: '✓ Installed. You are using the Home Screen version'
         }
     };
@@ -856,7 +873,7 @@
         $('#ioshint-steps').innerHTML = r.iosSteps(isIOSChrome).map((x) => '<li>' + esc(x) + '</li>').join('');
         $('#ioshint-close').textContent = r.iosGot;
         const a = $('#ioshint-arrow');
-        a.className = 'ioshint-arrow ' + (isIOSChrome ? 'bottom-right' : 'bottom-left');
+        a.className = 'ioshint-arrow ' + (isIOSChrome ? 'bottom-edge' : 'bottom-left');
         a.textContent = '⬇';
         el.hidden = false;
         $('#ioshint-close').focus();

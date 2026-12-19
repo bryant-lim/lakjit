@@ -339,6 +339,7 @@ html[lang="en"] .festive-text { font-size: .95rem; }
 .ioshint-arrow { position: fixed; left: 50%; font-size: 3.4rem; line-height: 1; color: #fff3cf; text-shadow: 0 2px 8px #000; animation: ioshint-bob .9s ease-in-out infinite; }
 .ioshint-arrow.bottom { bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); }
 .ioshint-arrow.bottom-left { bottom: max(14px, env(safe-area-inset-bottom)); left: 22%; }
+.ioshint-arrow.bottom-edge { bottom: max(14px, env(safe-area-inset-bottom)); left: 7%; right: auto; }
 .ioshint-arrow.bottom-right { bottom: max(14px, env(safe-area-inset-bottom)); left: auto; right: 18px; }
 @keyframes ioshint-bob { 50% { margin-top: -10px; margin-bottom: 10px; } }
 @media (prefers-reduced-motion: reduce) { .ioshint-arrow { animation: none; } }
@@ -413,6 +414,22 @@ html[lang="en"] .tool-btn:not(.icon-btn) { min-width: 0; padding: 0 10px; letter
 @media (max-height: 700px) {
     .big-day { font-size: clamp(3.4rem, 11dvh, 4.8rem); }
 }
+
+/* Fit tiers, set by fitSheets() when an event day overflows a short screen */
+.page.tight .big-day { font-size: clamp(2.8rem, 12cqh, 6rem); }
+.page.tight .ornament { display: none; }
+.page.tight .yiji { gap: 6px; padding-bottom: 4px; }
+.page.tight .badge { height: 32px; }
+.page.tight .quote { margin: 2px 0; padding: 6px 10px; }
+.page.tight .page-top { padding-top: 18px; padding-bottom: 8px; }
+.page.tighter .big-day { font-size: clamp(2.4rem, 9cqh, 4rem); }
+.page.tighter .weekday-row { font-size: 1.1rem; }
+.page.tighter .hol-lines { margin: 0; gap: 2px; }
+.page.tighter .hol-line { font-size: .95rem; }
+.page.tighter .yiji-text { font-size: 1.05rem; line-height: 1.25; }
+.page.tighter .quote { font-size: clamp(1.6rem, 7vw, 2.2rem); }
+.page.tighter .lucky-btn { min-height: 44px; }
+.page.tighter .page-body { padding-top: 4px; padding-bottom: 6px; }
 
 /* ---------- 早安卡 ---------- */
 .card-card { width: min(94vw, 440px); max-height: 96dvh; overflow-y: auto; padding: 14px 12px 12px; }
