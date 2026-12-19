@@ -1,0 +1,357 @@
+{
+ "_readme": "Greeting-card wishes. hant = Traditional (shown), hans = Simplified (reserved, not drawn yet). theme: general = any picture; flower/house/wealth only on pictures of that theme. calm = safe on remembrance days. window \"cny\" = only 14 days before 除夕 until 元宵. Precedence: suppress > festival > 初一/十五 > general. Festival dates come from the lunar library; 衛塞 comes from holidays.json (\"Wesak Day\").",
+ "greeting": {
+  "hant": "早安",
+  "hans": "早安"
+ },
+ "phrases": [
+  {
+   "id": "g01",
+   "hant": "平安喜樂",
+   "hans": "平安喜乐",
+   "theme": "general"
+  },
+  {
+   "id": "g02",
+   "hant": "吉祥如意",
+   "hans": "吉祥如意",
+   "theme": "general"
+  },
+  {
+   "id": "g03",
+   "hant": "身體健康",
+   "hans": "身体健康",
+   "theme": "general",
+   "calm": true
+  },
+  {
+   "id": "g04",
+   "hant": "萬事如意",
+   "hans": "万事如意",
+   "theme": "general"
+  },
+  {
+   "id": "g05",
+   "hant": "心想事成",
+   "hans": "心想事成",
+   "theme": "general"
+  },
+  {
+   "id": "g06",
+   "hant": "笑口常開",
+   "hans": "笑口常开",
+   "theme": "general"
+  },
+  {
+   "id": "g07",
+   "hant": "福壽安康",
+   "hans": "福寿安康",
+   "theme": "general",
+   "calm": true
+  },
+  {
+   "id": "g08",
+   "hant": "好運連連",
+   "hans": "好运连连",
+   "theme": "general"
+  },
+  {
+   "id": "g09",
+   "hant": "天天開心",
+   "hans": "天天开心",
+   "theme": "general"
+  },
+  {
+   "id": "g10",
+   "hant": "一切順利",
+   "hans": "一切顺利",
+   "theme": "general",
+   "calm": true
+  },
+  {
+   "id": "f01",
+   "hant": "花開富貴",
+   "hans": "花开富贵",
+   "theme": "flower"
+  },
+  {
+   "id": "f02",
+   "hant": "歲月靜好",
+   "hans": "岁月静好",
+   "theme": "flower"
+  },
+  {
+   "id": "f03",
+   "hant": "心情美麗",
+   "hans": "心情美丽",
+   "theme": "flower"
+  },
+  {
+   "id": "f04",
+   "hant": "福氣滿滿",
+   "hans": "福气满满",
+   "theme": "flower"
+  },
+  {
+   "id": "f05",
+   "hant": "春暖花開",
+   "hans": "春暖花开",
+   "theme": "flower",
+   "window": "cny"
+  },
+  {
+   "id": "h01",
+   "hant": "家和萬事興",
+   "hans": "家和万事兴",
+   "theme": "house"
+  },
+  {
+   "id": "h02",
+   "hant": "闔家平安",
+   "hans": "阖家平安",
+   "theme": "house",
+   "calm": true
+  },
+  {
+   "id": "h03",
+   "hant": "闔家歡樂",
+   "hans": "阖家欢乐",
+   "theme": "house"
+  },
+  {
+   "id": "h04",
+   "hant": "福氣臨門",
+   "hans": "福气临门",
+   "theme": "house"
+  },
+  {
+   "id": "h05",
+   "hant": "出入平安",
+   "hans": "出入平安",
+   "theme": "house",
+   "calm": true
+  },
+  {
+   "id": "w01",
+   "hant": "財源廣進",
+   "hans": "财源广进",
+   "theme": "wealth"
+  },
+  {
+   "id": "w02",
+   "hant": "招財進寶",
+   "hans": "招财进宝",
+   "theme": "wealth"
+  },
+  {
+   "id": "w03",
+   "hant": "金玉滿堂",
+   "hans": "金玉满堂",
+   "theme": "wealth"
+  },
+  {
+   "id": "w04",
+   "hant": "年年有餘",
+   "hans": "年年有余",
+   "theme": "wealth"
+  },
+  {
+   "id": "w05",
+   "hant": "生意興隆",
+   "hans": "生意兴隆",
+   "theme": "wealth"
+  },
+  {
+   "id": "w06",
+   "hant": "富貴吉祥",
+   "hans": "富贵吉祥",
+   "theme": "wealth"
+  }
+ ],
+ "festivals": [
+  {
+   "id": "chuxi",
+   "when": {
+    "type": "eve"
+   },
+   "tags": [
+    "reunion"
+   ],
+   "phrases": [
+    {
+     "hant": "闔家團圓",
+     "hans": "阖家团圆"
+    }
+   ]
+  },
+  {
+   "id": "chunjie",
+   "when": {
+    "type": "lunar",
+    "m": 1,
+    "d": 1
+   },
+   "tags": [
+    "cny"
+   ],
+   "phrases": [
+    {
+     "hant": "新年快樂",
+     "hans": "新年快乐"
+    },
+    {
+     "hant": "恭喜發財",
+     "hans": "恭喜发财"
+    },
+    {
+     "hant": "大吉大利",
+     "hans": "大吉大利"
+    }
+   ]
+  },
+  {
+   "id": "tiangong",
+   "when": {
+    "type": "lunar",
+    "m": 1,
+    "d": 9
+   },
+   "tags": [
+    "cny"
+   ],
+   "phrases": [
+    {
+     "hant": "天公賜福",
+     "hans": "天公赐福"
+    }
+   ]
+  },
+  {
+   "id": "yuanxiao",
+   "when": {
+    "type": "lunar",
+    "m": 1,
+    "d": 15
+   },
+   "tags": [
+    "lantern"
+   ],
+   "phrases": [
+    {
+     "hant": "元宵節快樂",
+     "hans": "元宵节快乐"
+    }
+   ]
+  },
+  {
+   "id": "duanwu",
+   "when": {
+    "type": "lunar",
+    "m": 5,
+    "d": 5
+   },
+   "tags": [
+    "home"
+   ],
+   "phrases": [
+    {
+     "hant": "端午安康",
+     "hans": "端午安康"
+    }
+   ]
+  },
+  {
+   "id": "weisai",
+   "when": {
+    "type": "holiday",
+    "en": "Wesak Day"
+   },
+   "tags": [
+    "lotus"
+   ],
+   "phrases": [
+    {
+     "hant": "衛塞節快樂",
+     "hans": "卫塞节快乐"
+    }
+   ]
+  },
+  {
+   "id": "zhongqiu",
+   "when": {
+    "type": "lunar",
+    "m": 8,
+    "d": 15
+   },
+   "tags": [
+    "moon"
+   ],
+   "phrases": [
+    {
+     "hant": "中秋節快樂",
+     "hans": "中秋节快乐"
+    },
+    {
+     "hant": "花好月圓",
+     "hans": "花好月圆"
+    }
+   ]
+  },
+  {
+   "id": "chongyang",
+   "when": {
+    "type": "lunar",
+    "m": 9,
+    "d": 9
+   },
+   "tags": [
+    "chrysanthemum"
+   ],
+   "phrases": [
+    {
+     "hant": "重陽安康",
+     "hans": "重阳安康"
+    }
+   ]
+  },
+  {
+   "id": "dongzhi",
+   "when": {
+    "type": "jieqi",
+    "name": "冬至"
+   },
+   "tags": [
+    "home"
+   ],
+   "phrases": [
+    {
+     "hant": "冬至快樂",
+     "hans": "冬至快乐"
+    }
+   ]
+  }
+ ],
+ "monthly": {
+  "lunar1": {
+   "hant": "初一吉祥",
+   "hans": "初一吉祥"
+  },
+  "lunar15": {
+   "hant": "十五平安",
+   "hans": "十五平安"
+  }
+ },
+ "suppress": [
+  {
+   "id": "qingming",
+   "type": "jieqi",
+   "name": "清明"
+  },
+  {
+   "id": "zhongyuan",
+   "type": "lunar",
+   "m": 7,
+   "d": 15
+  }
+ ]
+}
