@@ -2,6 +2,7 @@
 
 ## Unreleased — 冬至 mark
 - 冬至 (Winter Solstice) is now marked: a gold 節 seal and its name on the day page, a gold diamond and the name in place of the lunar date in the month view, and a line in the month's list and legend. Computed from the lunar calendar, so every year is right (2026-12-22, 2027-12-22, 2028-12-21).
+- The banner at the top now warns 2 days ahead for 冬至 too ("提醒：2天後是冬至", then "明天", then "今日"), the same as 初一 / 十五. When both fall within 2 days (2026: 冬至 on the 22nd, 十五 on the 23rd) one banner lists both: "提醒：明天是冬至；2天後是十五".
 - Gold rather than red, so it is not mistaken for a public holiday. To mark another solar term, add it to `TERMS` in `static/app.js`.
 
 ## 9.0 — Installable app with push reminders
