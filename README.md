@@ -7,7 +7,7 @@ A tear-off style Chinese calendar for everyday use: big readable date, lunar dat
 - **Flip navigation** — `‹ 前一日` / `後一日 ›` buttons, swipe left/right or ← → keys. The page flips like a tear-off calendar. Respects "reduce motion".
 - **Month view** — `月曆` button. Each cell shows the lunar day; tap a day to open it.
 - **Public holidays** — a small red 假 seal on the day page, a dot in the month view, and a holiday list under the month.
-- **初一 / 十五 reminders** — a banner appears 2 days before, 1 day before and on the day itself (dismissible per reminder). Month cells for those days are highlighted.
+- **初一 / 十五 / 冬至 reminders** — a banner appears 2 days before, 1 day before and on the day itself (dismissible per reminder). 冬至 and 十五 can share one banner when they are close. Month cells for those days are highlighted.
 - **Lucky numbers** — tap the blessing or the gold button for two random 4-digit numbers (crypto-random). `再來一次` draws again; the dialog stays open until closed. For fun only.
 - **Daily blessing** — random-looking but identical for everyone on a given date. Days are dealt from a shuffled deck, so a blessing never repeats until the whole list (~110) has been used.
 - **Chinese New Year countdown** — always points to the next lunar new year (computed, not hard-coded).
