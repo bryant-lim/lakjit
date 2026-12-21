@@ -762,6 +762,10 @@
         clone.style.width = sheet.offsetWidth + 'px';
         clone.style.height = sheet.offsetHeight + 'px';
         host.appendChild(clone);
+        const mark = document.createElement('div');
+        mark.className = 'share-mark';
+        mark.textContent = 'lakjit.my';
+        host.appendChild(mark);
         document.body.appendChild(host);
         // The month list scrolls on screen; a picture can't, so let the sheet grow to show all of it
         const body = clone.querySelector('.page-body');

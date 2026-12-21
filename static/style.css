@@ -375,7 +375,8 @@ html[lang="en"] .festive-text { font-size: .95rem; }
 @media (prefers-reduced-motion: reduce) { .packet-envelope { animation: none; } }
 
 /* ---------- Share capture host: same sheet as on screen ---------- */
-.share-host { position: fixed; left: -10000px; top: 0; padding: 20px 20px 28px; }
+.share-host { position: fixed; left: -10000px; top: 0; padding: 20px 20px 14px; }
+.share-mark { margin-top: 20px; text-align: center; font-size: 1.05rem; line-height: 1.3; font-weight: 700; letter-spacing: .08em; color: var(--ink-soft); }
 .share-host .page { max-height: none; animation: none; transform: none; }
 /* html2canvas draws inset and ring shadows wrongly (pale veil, filled boxes): use real borders here */
 .share-host .page { box-shadow: none; } /* drawn in paintDesk() */
