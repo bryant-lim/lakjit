@@ -99,7 +99,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
     max-height: 720px;
     display: flex; flex-direction: column;
     background:
-        linear-gradient(180deg, rgba(255, 255, 255, .35), transparent 30%),
+        linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 30%),
         var(--paper);
     border-radius: 6px 6px 10px 10px;
     box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 10px 22px var(--shadow), 0 2px 0 var(--gold-soft);
@@ -374,12 +374,19 @@ html[lang="en"] .festive-text { font-size: .95rem; }
 .packet-reveal .pager-btn { padding: 0 28px; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .packet-envelope { animation: none; } }
 
-/* ---------- Share capture host (4:5) ---------- */
-.share-host {
-    position: fixed; left: -10000px; top: 0; width: 540px; height: 675px; padding: 28px;
-    display: grid; background: var(--desk);
-}
-.share-host .page { width: 100%; max-height: none; animation: none; transform: none; }
+/* ---------- Share capture host: same sheet as on screen ---------- */
+.share-host { position: fixed; left: -10000px; top: 0; padding: 20px 20px 28px; }
+.share-host .page { max-height: none; animation: none; transform: none; }
+/* html2canvas draws inset and ring shadows wrongly (pale veil, filled boxes): use real borders here */
+.share-host .page { box-shadow: none; } /* drawn in paintDesk() */
+.share-host .holes i { box-shadow: none; background: linear-gradient(180deg, rgba(0, 0, 0, .35), rgba(0, 0, 0, 0) 45%), var(--desk); }
+.share-host .hol-seal { position: relative; box-shadow: none; }
+.share-host .hol-seal:not(.state)::before { content: ''; position: absolute; inset: -2.5px; border: 1px solid var(--red); border-radius: 5px; }
+.share-host .hol-seal.term::before { border-color: var(--gold); }
+.share-host .hol-seal.state, .share-host .hdot.state { box-shadow: none; border: 1.5px solid var(--red); box-sizing: border-box; }
+.share-host .ornament span { box-shadow: none; width: 17px; height: 17px; margin: -4px; border: 4px solid var(--paper); box-sizing: border-box; }
+.share-host .cell.sel { box-shadow: none; }
+.share-host .cell.sel::after { content: ''; position: absolute; inset: -1px; border: 2px solid var(--gold); border-radius: inherit; }
 
 @media (max-height: 640px) {
     .toolbar { padding-top: calc(max(0px, env(safe-area-inset-top)) + 6px); gap: 6px; }
@@ -428,6 +435,10 @@ html[lang="en"] .tool-btn:not(.icon-btn) { min-width: 0; padding: 0 10px; letter
 .page.tighter .hol-line { font-size: .95rem; }
 .page.tighter .yiji-text { font-size: 1.05rem; line-height: 1.25; }
 .page.tighter .quote { font-size: clamp(1.6rem, 7vw, 2.2rem); }
+.page.tighter .quote.en { font-size: 1.1rem; line-height: 1.3; }
+.page.tighter .festive { padding: 6px 10px; margin-top: 0; }
+.page.tighter .festive .festive-line { font-size: 1.15rem; }
+.page.tighter .festive .festive-text { margin-top: 4px; font-size: .85rem; line-height: 1.35; }
 .page.tighter .lucky-btn { min-height: 44px; }
 .page.tighter .page-body { padding-top: 4px; padding-bottom: 6px; }
 

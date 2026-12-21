@@ -493,8 +493,9 @@
             if (over()) { pg.classList.add('tight'); if (over()) pg.classList.add('tighter'); }
         });
     }
-    let fitTimer = 0;
-    window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitSheets, 120); });
+    // The stage changes height with the window, the browser bars and the reminder banner
+    if (window.ResizeObserver) new ResizeObserver(fitSheets).observe(stage);
+    else window.addEventListener('resize', fitSheets);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSheets);
 
     function afterRender(keepSheets) {
@@ -503,7 +504,6 @@
         $('#btn-view').textContent = m ? t.day : t.month;
         $('#btn-view').setAttribute('aria-pressed', String(m));
         setToolIcons();
-        fitSheets();
         $('#btn-share').textContent = t.share;
         { const cb = $('#btn-card'); cb.innerHTML = ICON.card; cb.title = t.card; cb.setAttribute('aria-label', t.card); }
         $('#btn-prev').textContent = m ? t.prevM : t.prev;
@@ -521,6 +521,7 @@
         document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
         if (!keepSheets) renderReminder();
         renderRemind();
+        fitSheets(); // after the banner, which takes height from the page
         history.replaceState(null, '', isCurrent && !m ? location.pathname : '#' + (m ? monthCursor.y + '-' + pad2(monthCursor.m + 1) : ymd(viewDate)));
     }
 
@@ -716,8 +717,39 @@
     }
 
     // ---------------------------------------------------------------
-    // Share as image (4:5)
+    // Share as image: the sheet as shown on screen (minus the lucky button), on the same desk background
     // ---------------------------------------------------------------
+    // html2canvas can't draw the body's stripes or the sheet's soft shadow, so paint the same desk by hand
+    function paintDesk(w, h, k, host, sheet) {
+        const css = getComputedStyle(host), v = (n) => css.getPropertyValue(n).trim();
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const g = c.getContext('2d');
+        g.fillStyle = v('--desk'); g.fillRect(0, 0, w, h);
+        g.strokeStyle = 'rgba(120, 85, 40, .045)'; g.lineWidth = 2 * k;
+        g.beginPath();
+        for (let x = 0; x < w + h; x += 6 * k * Math.SQRT2) { g.moveTo(x, 0); g.lineTo(x - h, h); }
+        g.stroke();
+        g.save();
+        g.translate(w / 2, h * .3); g.scale(w * .7071, h * .99);
+        const glow = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+        glow.addColorStop(0, 'rgba(255, 255, 255, .25)'); glow.addColorStop(.6, 'rgba(255, 255, 255, 0)');
+        g.fillStyle = glow; g.fillRect(-1, -1, 2, 2);
+        g.restore();
+        const slab = (dy) => {
+            const x = sheet.offsetLeft * k, y = (sheet.offsetTop + dy) * k, sw = sheet.offsetWidth * k, sh = sheet.offsetHeight * k, r = 10 * k;
+            g.beginPath();
+            g.moveTo(x + r, y); g.arcTo(x + sw, y, x + sw, y + sh, r); g.arcTo(x + sw, y + sh, x, y + sh, r);
+            g.arcTo(x, y + sh, x, y, r); g.arcTo(x, y, x + sw, y, r); g.closePath(); g.fill();
+        };
+        g.fillStyle = v('--gold-soft');
+        g.shadowColor = v('--shadow'); g.shadowBlur = 22 * k; g.shadowOffsetY = 10 * k;
+        slab(0);
+        g.shadowColor = 'transparent';
+        slab(2);
+        return c;
+    }
+
     async function share() {
         const sheet = stage.lastElementChild;
         if (!sheet || typeof html2canvas !== 'function') return;
@@ -725,11 +757,21 @@
         host.className = 'share-host' + (document.body.classList.contains('night-mode') ? ' night-mode' : '');
         const clone = sheet.cloneNode(true);
         clone.className = sheet.className.replace(/\b(flip-out|flip-in|under)\b/g, '').trim();
-        clone.querySelectorAll('.lucky-btn, .page-foot').forEach((n) => n.remove());
+        clone.querySelectorAll('.lucky-btn').forEach((n) => n.remove()); // a button does nothing in a picture
+        // offsetWidth/Height ignore the flip transform, so the copy keeps the on-screen size and layout
+        clone.style.width = sheet.offsetWidth + 'px';
+        clone.style.height = sheet.offsetHeight + 'px';
         host.appendChild(clone);
         document.body.appendChild(host);
+        // The month list scrolls on screen; a picture can't, so let the sheet grow to show all of it
+        const body = clone.querySelector('.page-body');
+        const hidden = body ? body.scrollHeight - body.clientHeight : 0;
+        if (hidden > 0) clone.style.height = sheet.offsetHeight + hidden + 'px';
         try {
-            const canvas = await html2canvas(host, { scale: 2, backgroundColor: null, logging: false, useCORS: true });
+            const scale = 3;
+            const shot = await html2canvas(host, { scale, backgroundColor: null, logging: false, useCORS: true });
+            const canvas = paintDesk(shot.width, shot.height, scale, host, clone);
+            canvas.getContext('2d').drawImage(shot, 0, 0);
             const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
             const name = 'Lakjit-' + (sheet.dataset.date || sheet.dataset.month) + '.png';
             const file = new File([blob], name, { type: 'image/png' });
