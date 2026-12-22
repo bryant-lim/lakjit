@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased — short-phone fit, Chrome iPhone guide
+## 9.2 — short-phone fit, matching shared picture, better notifications
+- New: turning on 🔔 sends a test notification straight away, so people can see it works.
+- New: phone notifications also cover 冬至, 2 days ahead. The text is now just "2天後是初一。", without the offerings line.
 - Fixed: on event days (holidays, 冬至, festive days) the 🎲 lucky-number button was cut off on iPhone Chrome, where the bottom bars leave about 670 px. The page now steps through two tighter layouts when its content overflows. Scanned every day from 2026-12-01 to 2027-12-31 at 393×673: 52 days overflowed before, none after.
 - Changed: the shared picture now matches the page on screen: same size, spacing, footer, background and shadow, in day and night mode. Before, it had its own 4:5 layout, a pale or grey veil over the page, and filled-in boxes in the month view. `lakjit.my` is printed under the page. The lucky-number button is left out, and the month picture shows the full holiday list.
 - Changed: the "add to Home Screen" guide now says that in Chrome on iPhone the Share button is at the left end of the bottom address bar (older versions: right end), and the arrow points there.

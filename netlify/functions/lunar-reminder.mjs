@@ -1,6 +1,5 @@
 // Runs once a day at 00:00 UTC (= 08:00 in Malaysia). If the day after tomorrow
-// is 初一 or 十五, send a push to every subscribed device so families have two
-// days to prepare offerings.
+// is 初一, 十五 or 冬至, send a push to every subscribed device.
 import { createRequire } from 'node:module';
 import webpush from 'web-push';
 import { getStore } from '@netlify/blobs';
@@ -13,27 +12,29 @@ export const config = { schedule: '0 0 * * *' };
 const MYT_OFFSET_MS = 8 * 3600 * 1000; // Lakjit is a Malaysia calendar; dates follow MYT.
 const LEAD_DAYS = 2;
 
-// Returns { type: '初一' | '十五', newYear: boolean } if `now` + 2 days is one, else null.
+// What falls 2 days after `now`: any of '新年' (初一 of the 1st month), '初一', '十五', '冬至'. Usually empty.
 export function reminderFor(now) {
     const t = new Date(now.getTime() + MYT_OFFSET_MS + LEAD_DAYS * 86400000);
     const lunar = Solar.fromYmd(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()).getLunar();
-    const d = lunar.getDay();
-    if (d !== 1 && d !== 15) return null;
-    return { type: d === 1 ? '初一' : '十五', newYear: d === 1 && lunar.getMonth() === 1 };
+    const d = lunar.getDay(), days = [];
+    if (d === 1) days.push(lunar.getMonth() === 1 ? '新年' : '初一');
+    if (d === 15) days.push('十五');
+    if (lunar.getJieQi() === '冬至') days.push('冬至');
+    return days;
 }
 
-export function messageFor(r, lang) {
-    if (lang === 'en') {
-        const name = r.newYear ? 'Lunar New Year (初一)' : r.type === '初一' ? 'the 1st of the lunar month (初一)' : 'the 15th of the lunar month (十五)';
-        return { title: 'Lakjit 曆日', body: 'In 2 days it is ' + name + '. Time to prepare your offerings.' };
-    }
-    const name = r.newYear ? '農曆新年初一' : r.type;
-    return { title: '曆日 Lakjit', body: '2天後是' + name + '，記得準備拜拜用品。' };
+const NAMES = {
+    cn: { 新年: '農曆新年初一', 初一: '初一', 十五: '十五', 冬至: '冬至' },
+    en: { 新年: 'Lunar New Year (初一)', 初一: 'the 1st of the lunar month (初一)', 十五: 'the 15th of the lunar month (十五)', 冬至: 'Winter Solstice (冬至)' }
+};
+export function messageFor(days, lang) {
+    if (lang === 'en') return { title: 'Lakjit 曆日', body: 'In 2 days it is ' + days.map((x) => NAMES.en[x]).join(' and ') + '.' };
+    return { title: '曆日 Lakjit', body: '2天後是' + days.map((x) => NAMES.cn[x]).join('和') + '。' };
 }
 
 export default async () => {
-    const r = reminderFor(new Date());
-    if (!r) return new Response('nothing to send today');
+    const days = reminderFor(new Date());
+    if (!days.length) return new Response('nothing to send today');
 
     const pub = process.env.VAPID_PUBLIC_KEY, priv = process.env.VAPID_PRIVATE_KEY;
     if (!pub || !priv) { console.error('VAPID keys are not set'); return new Response('not configured', { status: 500 }); }
@@ -45,8 +46,8 @@ export default async () => {
     for (const { key } of blobs) {
         const rec = await store.get(key, { type: 'json' });
         if (!rec || !rec.subscription) continue;
-        const m = messageFor(r, rec.lang);
-        const payload = JSON.stringify({ ...m, tag: 'lunar-' + r.type, url: '/' });
+        const m = messageFor(days, rec.lang);
+        const payload = JSON.stringify({ ...m, tag: 'lunar-' + days.join('-'), url: '/' });
         try {
             await webpush.sendNotification(rec.subscription, payload, { TTL: 12 * 3600 });
             sent++;
@@ -55,6 +56,6 @@ export default async () => {
             else { failed++; console.error('push failed', e && e.statusCode, e && e.body); }
         }
     }
-    console.log('lunar reminder', r.type, { sent, removed, failed });
-    return new Response(JSON.stringify({ type: r.type, sent, removed, failed }));
+    console.log('lunar reminder', days.join(), { sent, removed, failed });
+    return new Response(JSON.stringify({ days, sent, removed, failed }));
 };

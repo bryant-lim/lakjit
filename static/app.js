@@ -853,10 +853,11 @@
     // ---------------------------------------------------------------
     const R = {
         cn: {
-            btn: '提醒設定', title: '初一・十五 提醒',
-            desc: '初一、十五前2天，手機會通知你，方便提早準備拜拜用品。',
+            btn: '提醒設定', title: '初一・十五・冬至 提醒',
+            desc: '初一、十五和冬至的前2天，手機會通知你。',
             label: '提前2天通知我', on: '已開啟', off: '已關閉',
-            sOn: '已開啟。下次初一或十五的前2天早上8點會通知你。',
+            sOn: '已開啟。初一、十五和冬至的前2天，早上8點左右會通知你。',
+            sTest: '已開啟，剛發了一則測試通知給你。沒看到的話，請到手機「設定」檢查通知。',
             sOff: '提醒已關閉，不會再收到通知。',
             sBlocked: '通知被關閉了。請到手機「設定」裡，允許曆日傳送通知，再回來開啟。',
             sNoIos: '⚠ 目前打不開提醒：iPhone 的瀏覽器（Safari、Chrome 都一樣）不能直接收通知。請先把曆日「加到主畫面」，再從主畫面的圖示打開，才能開啟提醒。請照下面的步驟做。',
@@ -874,10 +875,11 @@
             installed2: '✓ 已安裝，正在使用主畫面版本'
         },
         en: {
-            btn: 'Reminder settings', title: '初一 · 十五 Reminders',
-            desc: 'Get a notification 2 days before 初一 and 十五, so you can prepare your offerings.',
+            btn: 'Reminder settings', title: '初一 · 十五 · 冬至 Reminders',
+            desc: 'Get a notification 2 days before 初一, 十五 and Winter Solstice (冬至).',
             label: 'Notify me 2 days ahead', on: 'On', off: 'Off',
-            sOn: 'On. You will be notified at 8 AM, 2 days before the next 初一 or 十五.',
+            sOn: 'On. You will be notified around 8 AM, 2 days before 初一, 十五 and 冬至.',
+            sTest: 'On. We just sent you a test notification. If you don’t see it, check notifications in your phone Settings.',
             sOff: 'Reminders are off. No more notifications.',
             sBlocked: 'Notifications are blocked. Allow them for Lakjit in your phone Settings, then come back and turn this on.',
             sNoIos: '⚠ Reminders cannot be turned on here: iPhone browsers (Safari and Chrome alike) cannot receive notifications. Add Lakjit to your Home Screen first, then open it from that icon. Follow the steps below.',
@@ -934,12 +936,13 @@
         return Uint8Array.from(raw, (c) => c.charCodeAt(0));
     }
     async function getReg() { return navigator.serviceWorker.ready; }
-    async function sendSub(method, sub) {
+    async function sendSub(method, sub, test) {
         const r = await fetch('/api/push', {
             method, headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ subscription: sub.toJSON(), lang })
+            body: JSON.stringify({ subscription: sub.toJSON(), lang, test: !!test })
         });
         if (!r.ok) throw new Error('api ' + r.status);
+        return r.json().catch(() => ({}));
     }
     async function refreshRemindState() {
         let on = false;
@@ -963,8 +966,8 @@
         try {
             const reg = await getReg();
             const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(key) });
-            await sendSub('POST', sub);
-            remindOn = true; remindMsg = r.sOn;
+            const res = await sendSub('POST', sub, true); // the server sends a real notification back
+            remindOn = true; remindMsg = res.tested ? r.sTest : r.sOn;
         } catch (e) {
             const reg = await getReg().catch(() => null);
             const sub = reg && await reg.pushManager.getSubscription().catch(() => null);

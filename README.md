@@ -14,12 +14,12 @@ A tear-off style Chinese calendar for everyday use: big readable date, lunar dat
 - **Chinese New Year countdown** — always points to the next lunar new year (computed, not hard-coded).
 - Day/night theme (auto 8 PM–7 AM, or toggle), CN/EN, share as image (uses the native share sheet on phones), installable PWA with offline support.
 
-## Push reminders (初一 / 十五)
-Tap the 🔔 button to turn reminders on or off. A notification is sent at 8 AM Malaysia time, 2 days before every 初一 and 十五 (the dialog also has a 加到主畫面 install guide; iPhone only allows web push once the site is added to the Home Screen, iOS 16.4+).
+## Push reminders (初一 / 十五 / 冬至)
+Tap the 🔔 button to turn reminders on or off. A notification is sent at 8 AM Malaysia time, 2 days before every 初一, 十五 and 冬至, and a test notification arrives as soon as it is turned on (the dialog also has a 加到主畫面 install guide; iPhone only allows web push once the site is added to the Home Screen, iOS 16.4+).
 
 How it works (all on Netlify's free tier, no paid service):
-- `netlify/functions/push.mjs` — `/api/push` saves/removes each device's push subscription in Netlify Blobs.
-- `netlify/functions/lunar-reminder.mjs` — scheduled daily (`0 0 * * *` UTC = 08:00 MYT); if today + 2 days is 初一/十五 it pushes to every subscriber and prunes dead ones.
+- `netlify/functions/push.mjs` — `/api/push` saves/removes each device's push subscription in Netlify Blobs, and sends the test notification.
+- `netlify/functions/lunar-reminder.mjs` — scheduled daily (`0 0 * * *` UTC = 08:00 MYT); if today + 2 days is 初一/十五/冬至 it pushes to every subscriber and prunes dead ones.
 - `sw.js` — shows the notification and opens the site when tapped.
 
 **One-time setup:** generate VAPID keys with `npx web-push generate-vapid-keys`, then in Netlify → Site configuration → Environment variables set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and (optional) `VAPID_SUBJECT` (e.g. `mailto:you@example.com`). Keep the private key secret. Redeploy afterwards.
