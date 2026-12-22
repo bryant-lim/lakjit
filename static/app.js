@@ -481,6 +481,23 @@
         afterRender(true);
     }
 
+    // Event days add rows (holiday seals, solar term, festive text). On short screens such as
+    // iPhone Chrome with its bottom bars, the content can overflow and clip the lucky button,
+    // so step through tighter layouts until it all fits.
+    function fitSheets() {
+        stage.querySelectorAll('.page').forEach((pg) => {
+            const body = pg.querySelector('.page-body');
+            if (!body) return;
+            pg.classList.remove('tight', 'tighter');
+            const over = () => body.scrollHeight - body.clientHeight > 1;
+            if (over()) { pg.classList.add('tight'); if (over()) pg.classList.add('tighter'); }
+        });
+    }
+    // The stage changes height with the window, the browser bars and the reminder banner
+    if (window.ResizeObserver) new ResizeObserver(fitSheets).observe(stage);
+    else window.addEventListener('resize', fitSheets);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSheets);
+
     function afterRender(keepSheets) {
         const m = mode === 'month';
         const t = T();
@@ -504,6 +521,7 @@
         document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
         if (!keepSheets) renderReminder();
         renderRemind();
+        fitSheets(); // after the banner, which takes height from the page
         history.replaceState(null, '', isCurrent && !m ? location.pathname : '#' + (m ? monthCursor.y + '-' + pad2(monthCursor.m + 1) : ymd(viewDate)));
     }
 
@@ -699,8 +717,39 @@
     }
 
     // ---------------------------------------------------------------
-    // Share as image (4:5)
+    // Share as image: the sheet as shown on screen (minus the lucky button), on the same desk background
     // ---------------------------------------------------------------
+    // html2canvas can't draw the body's stripes or the sheet's soft shadow, so paint the same desk by hand
+    function paintDesk(w, h, k, host, sheet) {
+        const css = getComputedStyle(host), v = (n) => css.getPropertyValue(n).trim();
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const g = c.getContext('2d');
+        g.fillStyle = v('--desk'); g.fillRect(0, 0, w, h);
+        g.strokeStyle = 'rgba(120, 85, 40, .045)'; g.lineWidth = 2 * k;
+        g.beginPath();
+        for (let x = 0; x < w + h; x += 6 * k * Math.SQRT2) { g.moveTo(x, 0); g.lineTo(x - h, h); }
+        g.stroke();
+        g.save();
+        g.translate(w / 2, h * .3); g.scale(w * .7071, h * .99);
+        const glow = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+        glow.addColorStop(0, 'rgba(255, 255, 255, .25)'); glow.addColorStop(.6, 'rgba(255, 255, 255, 0)');
+        g.fillStyle = glow; g.fillRect(-1, -1, 2, 2);
+        g.restore();
+        const slab = (dy) => {
+            const x = sheet.offsetLeft * k, y = (sheet.offsetTop + dy) * k, sw = sheet.offsetWidth * k, sh = sheet.offsetHeight * k, r = 10 * k;
+            g.beginPath();
+            g.moveTo(x + r, y); g.arcTo(x + sw, y, x + sw, y + sh, r); g.arcTo(x + sw, y + sh, x, y + sh, r);
+            g.arcTo(x, y + sh, x, y, r); g.arcTo(x, y, x + sw, y, r); g.closePath(); g.fill();
+        };
+        g.fillStyle = v('--gold-soft');
+        g.shadowColor = v('--shadow'); g.shadowBlur = 22 * k; g.shadowOffsetY = 10 * k;
+        slab(0);
+        g.shadowColor = 'transparent';
+        slab(2);
+        return c;
+    }
+
     async function share() {
         const sheet = stage.lastElementChild;
         if (!sheet || typeof html2canvas !== 'function') return;
@@ -708,11 +757,25 @@
         host.className = 'share-host' + (document.body.classList.contains('night-mode') ? ' night-mode' : '');
         const clone = sheet.cloneNode(true);
         clone.className = sheet.className.replace(/\b(flip-out|flip-in|under)\b/g, '').trim();
-        clone.querySelectorAll('.lucky-btn, .page-foot').forEach((n) => n.remove());
+        clone.querySelectorAll('.lucky-btn').forEach((n) => n.remove()); // a button does nothing in a picture
+        // offsetWidth/Height ignore the flip transform, so the copy keeps the on-screen size and layout
+        clone.style.width = sheet.offsetWidth + 'px';
+        clone.style.height = sheet.offsetHeight + 'px';
         host.appendChild(clone);
+        const mark = document.createElement('div');
+        mark.className = 'share-mark';
+        mark.textContent = 'lakjit.my';
+        host.appendChild(mark);
         document.body.appendChild(host);
+        // The month list scrolls on screen; a picture can't, so let the sheet grow to show all of it
+        const body = clone.querySelector('.page-body');
+        const hidden = body ? body.scrollHeight - body.clientHeight : 0;
+        if (hidden > 0) clone.style.height = sheet.offsetHeight + hidden + 'px';
         try {
-            const canvas = await html2canvas(host, { scale: 2, backgroundColor: null, logging: false, useCORS: true });
+            const scale = 3;
+            const shot = await html2canvas(host, { scale, backgroundColor: null, logging: false, useCORS: true });
+            const canvas = paintDesk(shot.width, shot.height, scale, host, clone);
+            canvas.getContext('2d').drawImage(shot, 0, 0);
             const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
             const name = 'Lakjit-' + (sheet.dataset.date || sheet.dataset.month) + '.png';
             const file = new File([blob], name, { type: 'image/png' });
@@ -790,10 +853,11 @@
     // ---------------------------------------------------------------
     const R = {
         cn: {
-            btn: '提醒設定', title: '初一・十五 提醒',
-            desc: '初一、十五前2天，手機會通知你，方便提早準備拜拜用品。',
+            btn: '提醒設定', title: '初一・十五・冬至 提醒',
+            desc: '初一、十五和冬至的前2天，手機會通知你。',
             label: '提前2天通知我', on: '已開啟', off: '已關閉',
-            sOn: '已開啟。下次初一或十五的前2天早上8點會通知你。',
+            sOn: '已開啟。初一、十五和冬至的前2天，早上8點左右會通知你。',
+            sTest: '已開啟，剛發了一則測試通知給你。沒看到的話，請到手機「設定」檢查通知。',
             sOff: '提醒已關閉，不會再收到通知。',
             sBlocked: '通知被關閉了。請到手機「設定」裡，允許曆日傳送通知，再回來開啟。',
             sNoIos: '⚠ 目前打不開提醒：iPhone 的瀏覽器（Safari、Chrome 都一樣）不能直接收通知。請先把曆日「加到主畫面」，再從主畫面的圖示打開，才能開啟提醒。請照下面的步驟做。',
@@ -803,18 +867,19 @@
             sWorking: '請稍候⋯⋯',
             guide: '如何加到主畫面',
             iosTitle: 'iPhone（Safari 或 Chrome）', androidTitle: 'Android（Chrome）',
-            ios: ['用 Safari 或 Chrome 打開本頁（不要用 LINE 或 Facebook 裡面的網頁）', 'Safari：點下方網址列左邊的「≡」，再點「分享」（舊版：直接點下方的「分享」⬆ 按鈕）。Chrome：點下方網址列右邊的「分享」⬆ 按鈕', '往下滑，點「＋ 加到主畫面」，再點「加入」', '回到手機桌面，點「曆日」圖示打開（一定要從這個圖示打開）', '點上方的鈴鐺，打開提醒'],
+            ios: ['用 Safari 或 Chrome 打開本頁（不要用 LINE 或 Facebook 裡面的網頁）', 'Safari：點下方網址列左邊的「≡」，再點「分享」（舊版：直接點下方的「分享」⬆ 按鈕）。Chrome：點下方網址列最左邊的「分享」⬆ 按鈕（新版 Chrome 的位置；舊版在最右邊）', '往下滑，點「＋ 加到主畫面」，再點「加入」', '回到手機桌面，點「曆日」圖示打開（一定要從這個圖示打開）', '點上方的鈴鐺，打開提醒'],
             android: ['用 Chrome 打開本頁', '點右上角的「⋮」選單', '點「安裝應用程式」或「加到主畫面」', '打開後，點上方的鈴鐺，打開提醒'],
             installed: '你已經在使用主畫面版本。', close: '關閉',
             install: '📲 一鍵加到手機主畫面', iosHintTitle: '跟著做就好', iosGot: '知道了',
-            iosSteps: (chrome) => chrome ? ['點螢幕下方網址列右邊的「分享」按鈕 ⬆（方框加箭頭）', '往下滑，點「＋ 加到主畫面」，再點「加入」'] : ['點螢幕下方網址列左邊的「≡」按鈕', '點「分享」', '往下滑，點「＋ 加到主畫面」，再點「加入」（舊版 Safari：直接點下方的「分享」⬆ 按鈕）'],
+            iosSteps: (chrome) => chrome ? ['點螢幕下方網址列最左邊的「分享」按鈕 ⬆（方框加箭頭）。找不到的話，看一下網址列最右邊', '往下滑，點「＋ 加到主畫面」，再點「加入」'] : ['點螢幕下方網址列左邊的「≡」按鈕', '點「分享」', '往下滑，點「＋ 加到主畫面」，再點「加入」（舊版 Safari：直接點下方的「分享」⬆ 按鈕）'],
             installed2: '✓ 已安裝，正在使用主畫面版本'
         },
         en: {
-            btn: 'Reminder settings', title: '初一 · 十五 Reminders',
-            desc: 'Get a notification 2 days before 初一 and 十五, so you can prepare your offerings.',
+            btn: 'Reminder settings', title: '初一 · 十五 · 冬至 Reminders',
+            desc: 'Get a notification 2 days before 初一, 十五 and Winter Solstice (冬至).',
             label: 'Notify me 2 days ahead', on: 'On', off: 'Off',
-            sOn: 'On. You will be notified at 8 AM, 2 days before the next 初一 or 十五.',
+            sOn: 'On. You will be notified around 8 AM, 2 days before 初一, 十五 and 冬至.',
+            sTest: 'On. We just sent you a test notification. If you don’t see it, check notifications in your phone Settings.',
             sOff: 'Reminders are off. No more notifications.',
             sBlocked: 'Notifications are blocked. Allow them for Lakjit in your phone Settings, then come back and turn this on.',
             sNoIos: '⚠ Reminders cannot be turned on here: iPhone browsers (Safari and Chrome alike) cannot receive notifications. Add Lakjit to your Home Screen first, then open it from that icon. Follow the steps below.',
@@ -824,11 +889,11 @@
             sWorking: 'Please wait…',
             guide: 'How to add to Home Screen',
             iosTitle: 'iPhone (Safari or Chrome)', androidTitle: 'Android (Chrome)',
-            ios: ['Open this page in Safari or Chrome (not inside LINE or Facebook)', 'Safari: tap “≡” at the left end of the bottom address bar, then “Share” (older: the Share ⬆ button at the bottom). Chrome: tap the Share ⬆ button at the right end of the address bar', 'Scroll down, tap “+ Add to Home Screen”, then “Add”', 'Go to your Home Screen and open “Lakjit” from that icon (important)', 'Tap the bell at the top to turn reminders on'],
+            ios: ['Open this page in Safari or Chrome (not inside LINE or Facebook)', 'Safari: tap “≡” at the left end of the bottom address bar, then “Share” (older: the Share ⬆ button at the bottom). Chrome: tap the Share ⬆ button at the left end of the address bar (newer Chrome; older versions put it at the right end)', 'Scroll down, tap “+ Add to Home Screen”, then “Add”', 'Go to your Home Screen and open “Lakjit” from that icon (important)', 'Tap the bell at the top to turn reminders on'],
             android: ['Open this page in Chrome', 'Tap the ⋮ menu at the top right', 'Tap “Install app” or “Add to Home screen”', 'Open it, then tap the bell at the top to turn reminders on'],
             installed: 'You are using the Home Screen version.', close: 'Close',
             install: '📲 Add to Home Screen', iosHintTitle: 'Just follow along', iosGot: 'Got it',
-            iosSteps: (chrome) => chrome ? ['Tap the Share button ⬆ (square with an arrow) at the right end of the address bar, at the bottom of the screen', 'Scroll down, tap “+ Add to Home Screen”, then “Add”'] : ['Tap the “≡” button at the left end of the address bar at the bottom', 'Tap “Share”', 'Scroll down, tap “+ Add to Home Screen”, then “Add” (older Safari: tap the Share ⬆ button at the bottom instead)'],
+            iosSteps: (chrome) => chrome ? ['Tap the Share button ⬆ (square with an arrow) at the left end of the address bar, at the bottom of the screen. If you can’t see it, look at the right end of the bar', 'Scroll down, tap “+ Add to Home Screen”, then “Add”'] : ['Tap the “≡” button at the left end of the address bar at the bottom', 'Tap “Share”', 'Scroll down, tap “+ Add to Home Screen”, then “Add” (older Safari: tap the Share ⬆ button at the bottom instead)'],
             installed2: '✓ Installed. You are using the Home Screen version'
         }
     };
@@ -856,7 +921,7 @@
         $('#ioshint-steps').innerHTML = r.iosSteps(isIOSChrome).map((x) => '<li>' + esc(x) + '</li>').join('');
         $('#ioshint-close').textContent = r.iosGot;
         const a = $('#ioshint-arrow');
-        a.className = 'ioshint-arrow ' + (isIOSChrome ? 'bottom-right' : 'bottom-left');
+        a.className = 'ioshint-arrow ' + (isIOSChrome ? 'bottom-edge' : 'bottom-left');
         a.textContent = '⬇';
         el.hidden = false;
         $('#ioshint-close').focus();
@@ -871,12 +936,13 @@
         return Uint8Array.from(raw, (c) => c.charCodeAt(0));
     }
     async function getReg() { return navigator.serviceWorker.ready; }
-    async function sendSub(method, sub) {
+    async function sendSub(method, sub, test) {
         const r = await fetch('/api/push', {
             method, headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ subscription: sub.toJSON(), lang })
+            body: JSON.stringify({ subscription: sub.toJSON(), lang, test: !!test })
         });
         if (!r.ok) throw new Error('api ' + r.status);
+        return r.json().catch(() => ({}));
     }
     async function refreshRemindState() {
         let on = false;
@@ -900,8 +966,8 @@
         try {
             const reg = await getReg();
             const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(key) });
-            await sendSub('POST', sub);
-            remindOn = true; remindMsg = r.sOn;
+            const res = await sendSub('POST', sub, true); // the server sends a real notification back
+            remindOn = true; remindMsg = res.tested ? r.sTest : r.sOn;
         } catch (e) {
             const reg = await getReg().catch(() => null);
             const sub = reg && await reg.pushManager.getSubscription().catch(() => null);
